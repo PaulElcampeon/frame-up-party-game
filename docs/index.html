@@ -307,7 +307,9 @@
         <div>
           <a class="btn-link" href="https://frame-up.paulthedev007.workers.dev" target="_blank" rel="noreferrer">🚀 Open Live Game</a>
           <a class="btn-link secondary" href="https://github.com/PaulElcampeon/frame-up-party-game" target="_blank" rel="noreferrer">📦 GitHub Repository</a>
-          <a class="btn-link secondary" href="https://frame-up.paulthedev007.workers.dev/how-to-play" target="_blank" rel="noreferrer">📖 SEO How-to-Play</a>
+          <a class="btn-link secondary" href="https://frame-up.paulthedev007.workers.dev/how-to-play" target="_blank" rel="noreferrer">📖 How to Play</a>
+          <a class="btn-link secondary" href="https://frame-up.paulthedev007.workers.dev/faq" target="_blank" rel="noreferrer">❓ FAQ</a>
+          <a class="btn-link secondary" href="https://frame-up.paulthedev007.workers.dev/sitemap.xml" target="_blank" rel="noreferrer">🗺️ Sitemap</a>
         </div>
 
         <div class="kpi-grid">
@@ -482,10 +484,11 @@ GET  /how-to-play | /modes | /modes/:slug | /packs | /packs/:id | /faq</pre>
           </ul>
         </div>
         <div class="card" style="margin-top:14px;">
-          <h3>Next Up (v1.1 Ideas)</h3>
-          <p>• Custom player-uploaded prompt decks persisted in Cloudflare D1.<br/>
+          <h3>Next Up (v1.4 Roadmap)</h3>
+          <p>• Custom domain binding + Google Search Console &amp; Bing Webmaster Tools sitemap submission.<br/>
+          • Custom player-uploaded prompt decks persisted in Cloudflare D1.<br/>
           • Live audience spectator voting for 10+ person stream parties.<br/>
-          • Downloadable PNG polaroid souvenir strips of Prompt Panic AI artworks.</p>
+          • Downloadable PNG polaroid souvenir strips of Prompt Panic artworks.</p>
         </div>
       </section>
     </main>
@@ -529,7 +532,7 @@ GET  /how-to-play | /modes | /modes/:slug | /packs | /packs/:id | /faq</pre>
 
     document.getElementById('scene-gallery').innerHTML = scenes.map(([id, label]) => `
       <div class="gallery-card wide">
-        <img src="${LIVE_BASE}/api/art/card/${id}" alt="${label}" loading="lazy" />
+        <img src="${LIVE_BASE}/api/art/card/${id}?v=2" alt="${label}" loading="lazy" />
         <div class="gallery-meta">${label}</div>
       </div>
     `).join('');
