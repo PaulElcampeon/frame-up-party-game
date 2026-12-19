@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FRAME UP! — Project Engineering &amp; Game Design Docs</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Plus+Jakarta+Sans:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0b071d;
+      --surface: #151033;
+      --surface-2: #1f174a;
+      --border: rgba(255, 255, 255, 0.12);
+      --pink: #ff2e88;
+      --cyan: #00e5ff;
+      --gold: #ffc83d;
+      --lime: #39ff88;
+      --purple: #a855f7;
+      --text: #f8f7ff;
+      --muted: #b8b0dc;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: radial-gradient(circle at 18% 0%, #2a145c, var(--bg) 52%);
+      color: var(--text);
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      line-height: 1.6;
+    }
+    .layout {
+      display: grid;
+      grid-template-columns: 260px minmax(0, 1fr);
+      min-height: 100vh;
+    }
+    aside {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      padding: 24px 18px;
+      background: rgba(11, 7, 29, 0.85);
+      border-right: 1px solid var(--border);
+      backdrop-filter: blur(14px);
+    }
+    .brand {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.55rem;
+      color: var(--gold);
+      margin-bottom: 4px;
+    }
+    .brand-sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 22px;
+    }
+    .nav-group-label {
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      color: var(--cyan);
+      text-transform: uppercase;
+      margin: 18px 0 8px 10px;
+    }
+    aside a {
+      display: block;
+      padding: 8px 12px;
+      border-radius: 10px;
+      color: var(--muted);
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.88rem;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    aside a:hover {
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
+    }
+    main {
+      padding: 36px clamp(20px, 4vw, 56px) 80px;
+      max-width: 1120px;
+    }
+    h1, h2, h3 { font-family: 'Fredoka', sans-serif; margin-top: 0; }
+    h1 {
+      font-size: clamp(2.1rem, 4.5vw, 3.3rem);
+      line-height: 1.08;
+      margin-bottom: 10px;
+    }
+    h2 {
+      font-size: 1.7rem;
+      color: var(--gold);
+      margin: 44px 0 14px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    h3 { font-size: 1.15rem; color: #fff; margin-bottom: 8px; }
+    p { color: var(--muted); }
+    strong { color: #fff; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    code {
+      background: rgba(255, 255, 255, 0.09);
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 0.84em;
+      color: var(--cyan);
+    }
+    pre {
+      background: #0d0924;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      overflow-x: auto;
+      font-size: 0.82rem;
+      color: #e2e8f0;
+    }
+    .hero-badges {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--border);
+    }
+    .pill-live { background: rgba(57, 255, 136, 0.14); border-color: rgba(57, 255, 136, 0.45); color: var(--lime); }
+    .pill-pink { background: rgba(255, 46, 136, 0.16); border-color: rgba(255, 46, 136, 0.45); color: #ffb3d6; }
+    .pill-cyan { background: rgba(0, 229, 255, 0.14); border-color: rgba(0, 229, 255, 0.4); color: var(--cyan); }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 14px;
+      margin: 22px 0;
+    }
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+    }
+    .kpi-val {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 2rem;
+      color: var(--gold);
+      line-height: 1.1;
+    }
+    .kpi-label { font-size: 0.78rem; color: var(--muted); font-weight: 700; margin-top: 4px; }
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 16px;
+      margin-top: 14px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+    }
+    .btn-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--pink), #ff7a00);
+      color: #fff;
+      font-weight: 800;
+      text-decoration: none;
+      margin-right: 10px;
+      margin-top: 8px;
+    }
+    .btn-link.secondary {
+      background: rgba(0, 229, 255, 0.15);
+      border: 1px solid rgba(0, 229, 255, 0.45);
+      color: var(--cyan);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 12px;
+      background: var(--surface);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+    th, td {
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      font-size: 0.88rem;
+    }
+    th { background: var(--surface-2); color: var(--cyan); font-size: 0.76rem; letter-spacing: 0.08em; text-transform: uppercase; }
+    .flow-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 14px 0;
+    }
+    .flow-node {
+      padding: 8px 14px;
+      border-radius: 12px;
+      background: var(--surface-2);
+      border: 1px solid rgba(255, 200, 61, 0.4);
+      font-weight: 800;
+      font-size: 0.84rem;
+    }
+    .flow-arrow { color: var(--pink); font-weight: 900; }
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 14px;
+      margin-top: 14px;
+    }
+    .gallery-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+    }
+    .gallery-card img {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      object-fit: cover;
+      display: block;
+      background: #0d0924;
+    }
+    .gallery-card.wide img { aspect-ratio: 4 / 3; }
+    .gallery-meta {
+      padding: 10px 12px;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+    .voice-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 8px;
+    }
+    .voice-btn {
+      padding: 6px 12px;
+      border-radius: 9px;
+      border: none;
+      background: var(--cyan);
+      color: #061326;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .checklist { list-style: none; padding: 0; margin: 12px 0; }
+    .checklist li { padding: 6px 0; color: var(--text); font-weight: 600; }
+    .checklist li::before { content: '✅ '; }
+    @media (max-width: 820px) {
+      .layout { grid-template-columns: 1fr; }
+      aside { position: static; height: auto; border-right: none; border-bottom: 1px solid var(--border); }
+    }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <aside>
+      <div class="brand">🎬 FRAME UP!</div>
+      <div class="brand-sub">Engineering &amp; Design Hub v1.0</div>
+
+      <div class="nav-group-label">Overview</div>
+      <a href="#overview">Dashboard &amp; Live Links</a>
+      <a href="#modes">Game Design &amp; Modes</a>
+      <a href="#scoring">Scoring &amp; Superlatives</a>
+
+      <div class="nav-group-label">Cloudflare Stack</div>
+      <a href="#architecture">Durable Object Protocol</a>
+      <a href="#ai-pipeline">Workers AI Art &amp; Voice</a>
+      <a href="#api">API &amp; WebSocket Reference</a>
+
+      <div class="nav-group-label">Growth &amp; QA</div>
+      <a href="#seo">SEO &amp; Social Graph</a>
+      <a href="#gallery">Live AI Asset Gallery</a>
+      <a href="#changelog">Changelog &amp; Roadmap</a>
+    </aside>
+
+    <main>
+      <section id="overview">
+        <div class="hero-badges">
+          <span class="pill pill-live">● LIVE ON CLOUDFLARE WORKERS</span>
+          <span class="pill pill-pink">FLUX-1-SCHNELL LIVE ART</span>
+          <span class="pill pill-cyan">DEEPGRAM AURA-2 VOICE</span>
+        </div>
+        <h1>FRAME UP! — Project Documentation</h1>
+        <p>
+          Complete living documentation for <strong>FRAME UP!</strong>, a real-time browser &amp; mobile visual multiplayer party game powered by Cloudflare Workers, SQLite-backed Durable Objects, R2 media storage, and Cloudflare Workers AI.
+        </p>
+
+        <div>
+          <a class="btn-link" href="https://frame-up.paulthedev007.workers.dev" target="_blank" rel="noreferrer">🚀 Open Live Game</a>
+          <a class="btn-link secondary" href="https://github.com/PaulElcampeon/frame-up-party-game" target="_blank" rel="noreferrer">📦 GitHub Repository</a>
+          <a class="btn-link secondary" href="https://frame-up.paulthedev007.workers.dev/how-to-play" target="_blank" rel="noreferrer">📖 SEO How-to-Play</a>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi"><div class="kpi-val">4</div><div class="kpi-label">Playable Party Modes</div></div>
+          <div class="kpi"><div class="kpi-val">40</div><div class="kpi-label">Curated Comedy Prompts</div></div>
+          <div class="kpi"><div class="kpi-val">8</div><div class="kpi-label">Flux 3D Vinyl Mascots</div></div>
+          <div class="kpi"><div class="kpi-val">12</div><div class="kpi-label">Aura-2 Announcer Voices</div></div>
+          <div class="kpi"><div class="kpi-val">1–10</div><div class="kpi-label">Players (w/ AI Bots)</div></div>
+        </div>
+      </section>
+
+      <section id="modes">
+        <h2>🎮 Game Design &amp; Party Modes</h2>
+        <div class="card-grid">
+          <div class="card">
+            <h3>🎪 Party Mix (Default)</h3>
+            <p>Automatically rotates <strong>Bluff Shot → Caption Chaos → Prompt Panic</strong> every round so game nights stay fresh, escalating, and wildly unpredictable.</p>
+          </div>
+          <div class="card">
+            <h3>🕵️ Bluff Shot</h3>
+            <p>Visual Fibbage! Every round shows a custom Flux illustration + an absurd fill-in-the-blank breaking-news story. Write a sneaky fake answer to fool friends while hunting the ONE real truth.</p>
+          </div>
+          <div class="card">
+            <h3>🎨 Prompt Panic (Live AI)</h3>
+            <p>Each contestant types a ridiculous visual idea on their phone. Cloudflare Workers AI (<code>@cf/black-forest-labs/flux-1-schnell</code>) paints EVERY player's artwork in parallel (~3s) for an anonymous gallery showdown!</p>
+          </div>
+          <div class="card">
+            <h3>💬 Caption Chaos</h3>
+            <p>An ultra-expressive Flux cartoon drops on screen. Race the clock to write the funniest inner monologue, roast, or meme caption — vote for the crown + 😂 Best Laugh!</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="scoring">
+        <h2>🏆 Scoring &amp; Podium Superlatives</h2>
+        <table>
+          <thead>
+            <tr><th>Mode</th><th>Action</th><th>Points</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>🕵️ Bluff Shot</td><td>Spot the Real Absurd Truth</td><td><strong>+1,000 pts</strong> (+200 streak bonus!)</td></tr>
+            <tr><td>🕵️ Bluff Shot</td><td>Fool a friend with your fake bluff</td><td><strong>+500 pts</strong> per fooled player</td></tr>
+            <tr><td>🎨 Prompt Panic / 💬 Caption Chaos</td><td>Each player vote received</td><td><strong>+600 pts</strong> per vote</td></tr>
+            <tr><td>🎨 Prompt Panic / 💬 Caption Chaos</td><td>Round Champion Crown</td><td><strong>+400 pts</strong> bonus</td></tr>
+            <tr><td>All Modes</td><td>😂 Best Laugh (Comedy Gold) badge</td><td><strong>+250 pts</strong> per laugh</td></tr>
+          </tbody>
+        </table>
+        <p style="margin-top:12px;">
+          At match end, the Olympic 3-step Golden Frame Podium launches multi-cannon confetti and awards 4 live superlatives: <strong>🎭 Master Gaslighter</strong>, <strong>🎯 Truth Sniper</strong>, <strong>😂 Crowd Favorite</strong>, and <strong>⚡ Clutch Legend</strong>.
+        </p>
+      </section>
+
+      <section id="architecture">
+        <h2>⚡ Architecture &amp; Durable Object State Machine</h2>
+        <p>
+          Every 4-letter party room maps deterministically via <code>env.PARTY_ROOM.idFromName(roomCode)</code> to a single SQLite-backed <strong>Cloudflare Durable Object</strong> (<code>worker/party-room.ts</code>). All countdown timers use Durable Object <code>ctx.storage.setAlarm()</code> so rooms never drift or freeze.
+        </p>
+        <div class="flow-row">
+          <div class="flow-node">lobby</div><span class="flow-arrow">→</span>
+          <div class="flow-node">round-intro (3.6s)</div><span class="flow-arrow">→</span>
+          <div class="flow-node">submit (40s)</div><span class="flow-arrow">→</span>
+          <div class="flow-node">ai-painting (Prompt Panic)</div><span class="flow-arrow">→</span>
+          <div class="flow-node">vote (28s)</div><span class="flow-arrow">→</span>
+          <div class="flow-node">reveal (11s)</div><span class="flow-arrow">→</span>
+          <div class="flow-node">scoreboard (6.5s)</div><span class="flow-arrow">→</span>
+          <div class="flow-node">podium 🎉</div>
+        </div>
+        <ul class="checklist">
+          <li>Persistent <code>playerToken</code> in <code>sessionStorage</code> restores mobile seats instantly after page refresh or network switch.</li>
+          <li>Automatic host migration promotes the next connected human player if the host closes their tab.</li>
+          <li>Optional <strong>TV Big Screen Host</strong> mode lets a laptop/TV act as the shared stage while all friends play on phones.</li>
+          <li>Instant <strong>AI Comedy Bots</strong> let 1 player test and play a full 4-player chaotic game anytime.</li>
+        </ul>
+      </section>
+
+      <section id="ai-pipeline">
+        <h2>🤖 Cloudflare Workers AI &amp; R2 Media Pipeline</h2>
+        <table>
+          <thead>
+            <tr><th>Capability</th><th>Cloudflare AI Model</th><th>R2 Cache Key</th><th>Endpoint</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Curated Scene Illustrations</td><td><code>@cf/black-forest-labs/flux-1-schnell</code></td><td><code>art/cards/&lt;cardId&gt;.jpg</code></td><td><code>/api/art/card/:id</code></td></tr>
+            <tr><td>3D Vinyl Mascot Avatars</td><td><code>@cf/black-forest-labs/flux-1-schnell</code></td><td><code>art/avatars/&lt;avatarId&gt;.jpg</code></td><td><code>/api/art/avatar/:id</code></td></tr>
+            <tr><td>Live Prompt Panic Artworks</td><td><code>@cf/black-forest-labs/flux-1-schnell</code></td><td><code>live/&lt;ROOM&gt;/r&lt;N&gt;/&lt;entry&gt;.jpg</code></td><td><code>/api/art/live/:room/:round/:id</code></td></tr>
+            <tr><td>OG Social Key Art</td><td><code>@cf/black-forest-labs/flux-1-schnell</code></td><td><code>art/og/frame-up-og.jpg</code></td><td><code>/api/art/og</code></td></tr>
+            <tr><td>Game-Show Host Voiceovers</td><td><code>@cf/deepgram/aura-2-en</code></td><td><code>voice/&lt;key&gt;.mp3</code></td><td><code>/api/voice/:key</code></td></tr>
+            <tr><td>AI Bot Comedy Writing</td><td><code>@cf/meta/llama-3.1-8b-instruct-fast</code></td><td>Dynamic (3.2s timeout + curated fallback)</td><td>Internal inside <code>PartyRoom</code></td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section id="api">
+        <h2>🔌 API &amp; WebSocket Reference</h2>
+        <pre>POST /api/rooms                 -> Create 4-letter room (supports { mode, packId, quickSolo })
+GET  /api/rooms/:code           -> Probe room existence, player count, and phase
+GET  /ws/:code                  -> Upgrade realtime WebSocket into PartyRoom Durable Object
+GET  /api/art/card/:cardId      -> Immutable cached Flux scene illustration
+GET  /api/art/avatar/:avatarId  -> Immutable cached Flux 3D vinyl mascot avatar
+GET  /api/art/og                -> Immutable cached OG social banner artwork
+GET  /api/art/live/:r/:n/:id    -> Live Prompt Panic player artwork
+GET  /api/voice/:key            -> Immutable cached Deepgram Aura-2 announcer MP3
+GET  /api/media/manifest        -> Complete list of warmable avatars, scenes, and voices
+POST /api/media/warm            -> Idempotent on-demand warmer for R2 cache</pre>
+      </section>
+
+      <section id="seo">
+        <h2>🔎 SEO &amp; Social Graph Checklist</h2>
+        <ul class="checklist">
+          <li>Semantic HTML5 + custom <code>&lt;title&gt;</code>, <code>meta description</code>, <code>canonical</code>, <code>theme-color</code>, SVG favicon, and PWA <code>manifest.webmanifest</code>.</li>
+          <li>Full Open Graph (<code>og:title</code>, <code>og:description</code>, <code>og:image</code>, <code>og:url</code>) &amp; Twitter <code>summary_large_image</code> card backed by Flux-generated key art at <code>/api/art/og</code>.</li>
+          <li>Dynamic room invite meta injection: sharing <code>/?room=ABCD</code> renders custom invite title &amp; description for WhatsApp, iMessage, Discord, and X previews!</li>
+          <li>Structured JSON-LD: <code>VideoGame</code> schema on <code>/</code> and <code>FAQPage</code> schema on <code>/how-to-play</code>.</li>
+          <li>Server-rendered indexable SEO landing routes: <code>/robots.txt</code>, <code>/sitemap.xml</code>, <code>/how-to-play</code>, <code>/modes</code>, and <code>/packs</code>.</li>
+        </ul>
+      </section>
+
+      <section id="gallery">
+        <h2>🖼️ Live Cloudflare AI Asset Gallery</h2>
+        <p>Live previews loaded directly from our deployed Cloudflare R2 + Workers AI endpoints:</p>
+
+        <h3>8 Custom 3D Vinyl Mascot Avatars</h3>
+        <div class="gallery-grid" id="avatar-gallery"></div>
+
+        <h3 style="margin-top:26px;">Featured Illustrated Party Scenes</h3>
+        <div class="gallery-grid" id="scene-gallery"></div>
+
+        <h3 style="margin-top:26px;">Deepgram Aura-2 Host Voice Audition</h3>
+        <div id="voice-audition"></div>
+      </section>
+
+      <section id="changelog">
+        <h2>📋 Changelog &amp; Roadmap</h2>
+        <div class="card">
+          <h3>v1.0.0 — Initial Launch</h3>
+          <ul class="checklist">
+            <li>Built full-stack React 19 + Vite + TypeScript + Cloudflare Workers + Durable Objects multiplayer engine.</li>
+            <li>Implemented 4 game modes (Party Mix, Bluff Shot, Live AI Prompt Panic, Caption Chaos) &amp; 40 curated comedy prompts across 4 packs.</li>
+            <li>Integrated Cloudflare Workers AI Flux-1-Schnell images, Deepgram Aura-2 voiceovers, Llama-3.1 AI Comedy Bots, and R2 caching.</li>
+            <li>Built Dual-Layer Audio (Web Audio SFX + Aura-2 announcer), live flying emoji reactions, QR join flow, Olympic podium confetti, and full SEO routes.</li>
+            <li>Verified desktop, mobile landscape, and mobile portrait layouts via automated headless Chromium QA.</li>
+          </ul>
+        </div>
+        <div class="card" style="margin-top:14px;">
+          <h3>Next Up (v1.1 Ideas)</h3>
+          <p>• Custom player-uploaded prompt decks persisted in Cloudflare D1.<br/>
+          • Live audience spectator voting for 10+ person stream parties.<br/>
+          • Downloadable PNG polaroid souvenir strips of Prompt Panic AI artworks.</p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const LIVE_BASE = 'https://frame-up.paulthedev007.workers.dev';
+    const avatars = [
+      ['trash-panda', 'Bandit (Chaos Raccoon)'],
+      ['disco-cat', 'Mochi (Disco Cat)'],
+      ['astro-pug', 'Biscuit (Astro Pug)'],
+      ['drama-llama', 'Diva (Drama Llama)'],
+      ['funky-frog', 'Ribbitz (DJ Frog)'],
+      ['spicy-taco', 'Nacho (Spicy Taco)'],
+      ['sir-quacks', 'Quackers (Rubber Duck)'],
+      ['ghost-toast', 'Spooky (Chaos Phantom)'],
+    ];
+    const scenes = [
+      ['bs-raccoon-mortgage', 'Raccoon Mortgage Heist'],
+      ['bs-knight-drivethru', 'Drive-Thru Knight'],
+      ['bs-octopus-ikea', 'Octopus IKEA Meltdown'],
+      ['cc-goose-boss', 'The Baguette Overlord'],
+      ['cc-llama-spa', 'Unbothered Spa Llama'],
+      ['cc-ufo-cow', 'Bored UFO Cow'],
+    ];
+    const voices = [
+      ['welcome', 'Welcome to Frame Up! (Apollo)'],
+      ['round_bluff', 'Bluff Shot Intro (Apollo)'],
+      ['round_prompt', 'Prompt Panic Live AI Intro (Apollo)'],
+      ['ai_painting', 'AI Art Studio Painting (Thalia)'],
+      ['truth_found', 'Truth Revealed Stinger (Thalia)'],
+      ['podium_finale', 'Golden Frame Finale (Apollo)'],
+    ];
+
+    document.getElementById('avatar-gallery').innerHTML = avatars.map(([id, label]) => `
+      <div class="gallery-card">
+        <img src="${LIVE_BASE}/api/art/avatar/${id}" alt="${label}" loading="lazy" />
+        <div class="gallery-meta">${label}</div>
+      </div>
+    `).join('');
+
+    document.getElementById('scene-gallery').innerHTML = scenes.map(([id, label]) => `
+      <div class="gallery-card wide">
+        <img src="${LIVE_BASE}/api/art/card/${id}" alt="${label}" loading="lazy" />
+        <div class="gallery-meta">${label}</div>
+      </div>
+    `).join('');
+
+    let activeAudio = null;
+    document.getElementById('voice-audition').innerHTML = voices.map(([key, label]) => `
+      <div class="voice-row">
+        <div><strong>🎙️ ${label}</strong> <code>/api/voice/${key}</code></div>
+        <button class="voice-btn" onclick="playClip('${key}')">▶ Play</button>
+      </div>
+    `).join('');
+
+    window.playClip = (key) => {
+      if (activeAudio) activeAudio.pause();
+      activeAudio = new Audio(`${LIVE_BASE}/api/voice/${key}`);
+      activeAudio.play().catch(() => {});
+    };
+  </script>
+</body>
+</html>
