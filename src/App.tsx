@@ -50,7 +50,6 @@ export function App() {
     isHostScreen,
   });
 
-  // Sync URL ?room= parameter
   useEffect(() => {
     const url = new URL(window.location.href);
     if (activeRoomCode) {
@@ -73,12 +72,12 @@ export function App() {
             quickSolo: Boolean(opts.quickSolo),
           }),
         });
-        if (!res.ok) throw new Error('Could not open party studio');
+        if (!res.ok) throw new Error('Could not open screening room');
         const data = (await res.json()) as { roomCode: string };
         setIsHostScreen(Boolean(opts.hostScreen));
         setActiveRoomCode(data.roomCode);
       } catch {
-        pushToast('Unable to create room — please try again!', 'warn');
+        pushToast('Unable to open screening room — please try again!', 'warn');
       } finally {
         setBusy(false);
       }
@@ -105,15 +104,15 @@ export function App() {
 
   return (
     <div className="app-root">
-      {/* Ambient Animated Studio Spotlights */}
-      <div className="studio-backdrop" aria-hidden="true">
-        <div className="spot spot-pink" />
-        <div className="spot spot-cyan" />
-        <div className="spot spot-gold" />
-        <div className="studio-grid-lines" />
+      {/* Warm Cinema Projector Ambient Backdrop */}
+      <div className="cinema-backdrop" aria-hidden="true">
+        <div className="projector-cone" />
+        <div className="curtain-left" />
+        <div className="curtain-right" />
+        <div className="film-grain" />
       </div>
 
-      {/* Persistent Compact Top Nav */}
+      {/* Persistent Compact Cinema Header */}
       <nav className="topbar">
         <button
           type="button"
@@ -123,7 +122,9 @@ export function App() {
           }}
         >
           <span className="brand-icon">🎬</span>
-          <span className="brand-word">FRAME UP!</span>
+          <span className="brand-word">
+            FRAME <span className="brand-gold">UP!</span>
+          </span>
         </button>
 
         <div className="topbar-right">
@@ -146,12 +147,12 @@ export function App() {
             aria-label={muted ? 'Unmute audio' : 'Mute audio'}
             title={muted ? 'Unmute sounds & announcer' : 'Mute sounds & announcer'}
           >
-            {muted ? <VolumeX size={18} /> : <Volume2 size={18} />}
+            {muted ? <VolumeX size={17} /> : <Volume2 size={17} />}
           </button>
         </div>
       </nav>
 
-      {/* Main Content */}
+      {/* Main Theater Stage */}
       <main className="app-main">
         {!activeRoomCode ? (
           <LandingView
@@ -165,11 +166,11 @@ export function App() {
             busy={busy}
           />
         ) : !snapshot ? (
-          <div className="connecting-card studio-panel">
+          <div className="connecting-card cinema-panel">
             <div className="brush-spinner" />
-            <h2>ENTERING STUDIO {activeRoomCode}...</h2>
-            <p>Warming up the spotlights &amp; syncing live multiplayer room!</p>
-            <button type="button" className="btn btn-ghost" onClick={handleLeave}>
+            <h2>ENTERING SCREENING ROOM {activeRoomCode}...</h2>
+            <p>Dimming the lights &amp; syncing live multiplayer theater.</p>
+            <button type="button" className="btn btn-velvet" onClick={handleLeave}>
               Cancel
             </button>
           </div>

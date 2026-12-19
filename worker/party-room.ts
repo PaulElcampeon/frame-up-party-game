@@ -273,7 +273,7 @@ export class PartyRoom extends DurableObject<WorkerEnv> {
       });
 
       const sceneImageUrl =
-        r.activeMode !== 'prompt-panic' ? `/api/art/card/${r.card.id}` : undefined;
+        r.activeMode !== 'prompt-panic' ? `/api/art/card/${r.card.id}?v=2` : undefined;
 
       roundSnap = {
         roundNumber: r.roundNumber,
@@ -283,7 +283,7 @@ export class PartyRoom extends DurableObject<WorkerEnv> {
         promptText: r.card.promptText,
         sceneImageUrl,
         hostQuip: r.card.hostQuip,
-        suggestions: r.card.suggestions.slice(0, 3),
+        suggestions: r.card.suggestions,
         submittedPlayerIds: Array.from(r.submissions.keys()),
         votedPlayerIds: Array.from(r.votes.keys()),
         entries: visibleEntries,
@@ -371,6 +371,14 @@ export class PartyRoom extends DurableObject<WorkerEnv> {
           if (this.players.length >= 10) {
             this.sendTo(session.ws, { type: 'error', message: 'Room is full (max 10 players)!' });
             return;
+          }
+          // If an AI bot is already holding the human's chosen avatar, swap the bot to a free mascot!
+          const collidingBot = this.players.find((p) => p.isBot && p.avatarId === validAvatar);
+          if (collidingBot) {
+            const taken = new Set(this.players.map((p) => p.avatarId));
+            taken.add(validAvatar);
+            const free = AVATARS.find((a) => !taken.has(a.id));
+            if (free) collidingBot.avatarId = free.id;
           }
           const isFirstHuman = !this.players.some((p) => !p.isBot);
           player = {
@@ -502,7 +510,7 @@ export class PartyRoom extends DurableObject<WorkerEnv> {
           return;
         }
 
-        // Fibbage-style check: don't allow submitting the exact real truth!
+        // Fibbage-style check: don't allow submitting the exact real truth or a duplicate bluff!
         if (
           this.round.activeMode === 'bluff-shot' &&
           this.round.card.truthAnswer &&
@@ -510,7 +518,18 @@ export class PartyRoom extends DurableObject<WorkerEnv> {
         ) {
           this.sendTo(session.ws, {
             type: 'toast',
-            text: 'WHOA! You guessed the EXACT real truth! Write a sneaky fake instead!',
+            text: 'WHOA! You guessed the real story! Write a sneaky fake instead!',
+            tone: 'warn',
+          });
+          return;
+        }
+        const alreadyTaken = Array.from(this.round.submissions.entries()).some(
+          ([pid, sub]) => pid !== player.id && sub.toLowerCase() === text.toLowerCase()
+        );
+        if (alreadyTaken) {
+          this.sendTo(session.ws, {
+            type: 'toast',
+            text: 'Great minds! Someone already submitted that — add your own twist!',
             tone: 'warn',
           });
           return;
@@ -614,16 +633,23 @@ export class PartyRoom extends DurableObject<WorkerEnv> {
   private addBotInternal(): boolean {
     if (this.players.length >= 10) return false;
     const usedNames = new Set(this.players.map((p) => p.name));
+    const usedAvatars = new Set(this.players.map((p) => p.avatarId));
+    // Prefer a bot whose name AND avatar are both unused so no two contestants share a mascot!
     const candidate =
+      BOT_ROSTER.find((b) => !usedNames.has(b.name) && !usedAvatars.has(b.avatarId)) ||
       BOT_ROSTER.find((b) => !usedNames.has(b.name)) ||
       BOT_ROSTER[this.players.length % BOT_ROSTER.length];
+    const freeAvatar =
+      !usedAvatars.has(candidate.avatarId)
+        ? candidate.avatarId
+        : AVATARS.find((a) => !usedAvatars.has(a.id))?.id || candidate.avatarId;
     const botNum = this.players.filter((p) => p.isBot).length + 1;
     const name = usedNames.has(candidate.name) ? `${candidate.name} #${botNum}` : candidate.name;
     this.players.push({
       id: `bot_${randomId(6)}`,
       token: `bot_${randomId(10)}`,
       name,
-      avatarId: candidate.avatarId,
+      avatarId: freeAvatar,
       isHost: false,
       isBot: true,
       botPersona: candidate.persona,
@@ -962,37 +988,46 @@ export class PartyRoom extends DurableObject<WorkerEnv> {
         }
       }
     } else {
-      // Prompt Panic & Caption Chaos scoring
-      r.entries.sort((a, b) => b.voterIds.length - a.voterIds.length);
-      const topVotes = r.entries[0]?.voterIds.length || 0;
-
+      // Prompt Panic & Caption Chaos scoring:
+      // Compute base vote + Comedy Gold points first so the Round Winner ALWAYS matches the top scorer!
       for (const entry of r.entries) {
+        let basePts = 0;
         if (entry.voterIds.length > 0) {
           const pts = entry.voterIds.length * 600;
-          entry.pointsAwarded = pts;
+          basePts += pts;
           addScore(
             entry.authorId,
             pts,
             `${entry.voterIds.length} ${entry.voterIds.length === 1 ? 'vote' : 'votes'}`
           );
-          if (topVotes > 0 && entry.voterIds.length === topVotes) {
-            const winner = this.players.find((x) => x.id === entry.authorId);
-            if (winner) {
-              winner.winsCount += 1;
-              winner.streak += 1;
-            }
-            r.roundWinnerId = entry.authorId;
-            entry.pointsAwarded += 400;
-            addScore(entry.authorId, 400, '👑 Round Crown!');
-          }
         }
         if (entry.laughVoterIds.length > 0) {
           const author = this.players.find((x) => x.id === entry.authorId);
           if (author) author.laughsReceived += entry.laughVoterIds.length;
           const pts = entry.laughVoterIds.length * 250;
-          entry.pointsAwarded = (entry.pointsAwarded || 0) + pts;
-          addScore(entry.authorId, pts, '😂 Best Laugh!');
+          basePts += pts;
+          addScore(entry.authorId, pts, '😂 Best Laugh');
         }
+        entry.pointsAwarded = basePts;
+      }
+
+      // Sort by highest total round points (tiebreak by vote count)
+      r.entries.sort(
+        (a, b) =>
+          (b.pointsAwarded || 0) - (a.pointsAwarded || 0) ||
+          b.voterIds.length - a.voterIds.length
+      );
+
+      const topEntry = r.entries[0];
+      if (topEntry && (topEntry.pointsAwarded || 0) > 0) {
+        const winner = this.players.find((x) => x.id === topEntry.authorId);
+        if (winner) {
+          winner.winsCount += 1;
+          winner.streak += 1;
+        }
+        r.roundWinnerId = topEntry.authorId;
+        topEntry.pointsAwarded = (topEntry.pointsAwarded || 0) + 400;
+        addScore(topEntry.authorId, 400, '👑 Round Crown');
       }
     }
 

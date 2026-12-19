@@ -69,10 +69,15 @@ function renderHeadlineWithBlank(text: string) {
 
 export function GameStage({ snapshot, clockOffsetMs, send, onLeave }: GameStageProps) {
   const [draft, setDraft] = useState('');
-  const [inspireIdx, setInspireIdx] = useState(0);
-  const [selectedVote, setSelectedVote] = useState<string | null>(null);
-  const [selectedLaugh, setSelectedLaugh] = useState<string | null>(null);
-  const [zoomImage, setZoomImage] = useState<{ url: string; caption: string } | null>(null);
+  const [inspireIdx, setInspireIdx] = useState(() => Math.floor(Math.random() * 10));
+  const [pendingVote, setPendingVote] = useState<string | null>(null);
+  const [pendingLaugh, setPendingLaugh] = useState<string | null>(null);
+  const [zoomEntry, setZoomEntry] = useState<{
+    id: string;
+    url: string;
+    caption: string;
+    canVote: boolean;
+  } | null>(null);
   const [recapCopied, setRecapCopied] = useState(false);
 
   const secondsLeft = useCountdown(snapshot.phaseEndsAt, clockOffsetMs);
@@ -97,6 +102,27 @@ export function GameStage({ snapshot, clockOffsetMs, send, onLeave }: GameStageP
     [activeContestants]
   );
 
+  // Preload scene art during round-intro so Submit displays instantly with zero flash!
+  useEffect(() => {
+    if (round?.sceneImageUrl) {
+      const img = new Image();
+      img.src = round.sceneImageUrl;
+    }
+  }, [round?.sceneImageUrl]);
+
+  // Preload live Prompt Panic Flux artworks as soon as each canvas completes during ai-painting!
+  const preloadedUrlsRef = useRef<Set<string>>(new Set());
+  useEffect(() => {
+    if (!round) return;
+    for (const entry of round.entries) {
+      if (entry.imageUrl && entry.imageStatus === 'ready' && !preloadedUrlsRef.current.has(entry.imageUrl)) {
+        preloadedUrlsRef.current.add(entry.imageUrl);
+        const img = new Image();
+        img.src = entry.imageUrl;
+      }
+    }
+  }, [round]);
+
   // Reset per-round local inputs when round or phase transitions
   const prevPhaseKeyRef = useRef('');
   useEffect(() => {
@@ -106,33 +132,38 @@ export function GameStage({ snapshot, clockOffsetMs, send, onLeave }: GameStageP
 
     if (snapshot.phase === 'round-intro') {
       setDraft('');
-      setInspireIdx(0);
-      setSelectedVote(null);
-      setSelectedLaugh(null);
+      setInspireIdx(Math.floor(Math.random() * 10));
+      setPendingVote(null);
+      setPendingLaugh(null);
+      setZoomEntry(null);
       soundEngine.playRoundIntro();
+    } else if (snapshot.phase === 'vote') {
+      setPendingVote(null);
+      setPendingLaugh(null);
     } else if (snapshot.phase === 'reveal') {
+      setZoomEntry(null);
       soundEngine.playRevealBoom();
     } else if (snapshot.phase === 'podium') {
+      setZoomEntry(null);
       soundEngine.playFanfare();
-      // Multi-cannon confetti explosion!
       const fire = (originX: number, angle: number) =>
         confetti({
-          particleCount: 70,
-          spread: 68,
+          particleCount: 65,
+          spread: 64,
           angle,
           origin: { x: originX, y: 0.72 },
-          colors: ['#ff2e88', '#00e5ff', '#ffc83d', '#39ff88', '#a855f7'],
+          colors: ['#eab963', '#f5d38e', '#c92a3e', '#fbf5e9'],
         });
       fire(0.18, 60);
       fire(0.82, 120);
       window.setTimeout(() => {
         confetti({
-          particleCount: 110,
-          spread: 110,
+          particleCount: 95,
+          spread: 105,
           origin: { x: 0.5, y: 0.45 },
-          colors: ['#ffc83d', '#ff2e88', '#00e5ff', '#ffffff'],
+          colors: ['#eab963', '#fbf5e9', '#c92a3e'],
         });
-      }, 450);
+      }, 420);
     }
   }, [snapshot.phase, round?.roundNumber]);
 
@@ -140,7 +171,7 @@ export function GameStage({ snapshot, clockOffsetMs, send, onLeave }: GameStageP
     round?.activeMode === 'bluff-shot'
       ? '🕵️ BLUFF SHOT'
       : round?.activeMode === 'prompt-panic'
-        ? '🎨 PROMPT PANIC • LIVE AI'
+        ? '🎨 PROMPT PANIC'
         : '💬 CAPTION CHAOS';
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -159,25 +190,24 @@ export function GameStage({ snapshot, clockOffsetMs, send, onLeave }: GameStageP
     setInspireIdx((i) => i + 1);
   };
 
-  const handleVote = (entryId: string) => {
+  const handleConfirmVote = () => {
+    if (!pendingVote) return;
     soundEngine.playSubmit();
-    setSelectedVote(entryId);
     send({
       type: 'cast-vote',
-      entryId,
-      laughEntryId: selectedLaugh || undefined,
+      entryId: pendingVote,
+      laughEntryId: pendingLaugh || undefined,
     });
   };
 
   const handleToggleLaugh = (entryId: string) => {
     soundEngine.playPop();
-    const next = selectedLaugh === entryId ? null : entryId;
-    setSelectedLaugh(next);
-    const activeVote = selectedVote || snapshot.myVotedEntryId;
-    if (activeVote) {
+    const next = pendingLaugh === entryId ? null : entryId;
+    setPendingLaugh(next);
+    if (snapshot.myVotedEntryId) {
       send({
         type: 'cast-vote',
-        entryId: activeVote,
+        entryId: snapshot.myVotedEntryId,
         laughEntryId: next || undefined,
       });
     }
@@ -187,7 +217,7 @@ export function GameStage({ snapshot, clockOffsetMs, send, onLeave }: GameStageP
     soundEngine.playPop();
     const winner = rankedPlayers[0];
     const lines = [
-      `🏆 FRAME UP! Party Match Recap (Room ${snapshot.roomCode})`,
+      `🎬 FRAME UP! Movie Night Recap (Room ${snapshot.roomCode})`,
       `👑 Champion: ${winner ? `${winner.name} (${winner.score.toLocaleString()} pts)` : 'Legend'}`,
       ...rankedPlayers.slice(0, 5).map((p, i) => `#${i + 1} ${p.name} — ${p.score.toLocaleString()} pts`),
       `Play free in your browser: ${window.location.origin}`,
@@ -201,35 +231,37 @@ export function GameStage({ snapshot, clockOffsetMs, send, onLeave }: GameStageP
     }
   };
 
+  const hasLockedVote = Boolean(snapshot.myVotedEntryId);
+
   return (
     <div className="stage-shell">
-      {/* Compact Studio Top Ribbon */}
+      {/* Compact Cinema Scene Ribbon */}
       {snapshot.phase !== 'podium' && round && (
         <div className="stage-ribbon">
           <div className="ribbon-left">
             <span className="round-pill">
-              ROUND {round.roundNumber} / {snapshot.settings.totalRounds}
+              SCENE {round.roundNumber} / {snapshot.settings.totalRounds}
             </span>
-            <span className={`mode-tag mode-tag-${round.activeMode}`}>{modeBadgeLabel}</span>
+            <span className="mode-tag">{modeBadgeLabel}</span>
           </div>
 
           <div className="ribbon-right">
             {snapshot.phaseEndsAt && (
               <div className={`timer-badge ${secondsLeft <= 5 ? 'is-urgent' : ''}`}>
-                <Clock size={16} />
+                <Clock size={15} />
                 <span>{secondsLeft}s</span>
               </div>
             )}
             {isHost && snapshot.phase !== 'ai-painting' && (
               <button
                 type="button"
-                className="btn-mini btn-mini-ghost"
+                className="btn-mini btn-mini-velvet"
                 onClick={() => {
                   soundEngine.playClick();
                   send({ type: 'advance-phase' });
                 }}
               >
-                <span>NEXT</span>
+                <span>Skip</span>
                 <FastForward size={13} />
               </button>
             )}
@@ -240,14 +272,14 @@ export function GameStage({ snapshot, clockOffsetMs, send, onLeave }: GameStageP
       {/* ==================== PHASE 1: ROUND INTRO BUMPER ==================== */}
       {snapshot.phase === 'round-intro' && round && (
         <div className="bumper-card">
-          <div className="bumper-round">ROUND {round.roundNumber}</div>
+          <div className="bumper-round">SCENE {round.roundNumber} OF {snapshot.settings.totalRounds}</div>
           <h2 className="bumper-title">{modeBadgeLabel}</h2>
           <p className="bumper-sub">
             {round.activeMode === 'bluff-shot'
-              ? 'Study the wild illustration, invent a convincing fake punchline, and fool the room!'
+              ? 'Study the still frame, pitch a believable fake headline, and spot the one real story.'
               : round.activeMode === 'prompt-panic'
-                ? 'Type your wildest visual idea — Cloudflare AI paints every player’s canvas LIVE!'
-                : 'Drop the sharpest, funniest caption for the scene before the buzzer!'}
+                ? 'Pitch your wildest visual idea — Cloudflare AI paints every player’s artwork live.'
+                : 'Write the funniest caption or inner thought for the still frame before the clock runs out.'}
           </p>
           <div className="bumper-bar">
             <div className="bumper-bar-fill" />
@@ -259,23 +291,24 @@ export function GameStage({ snapshot, clockOffsetMs, send, onLeave }: GameStageP
       {snapshot.phase === 'submit' && round && (
         <div className="play-layout">
           {/* Scene Frame / Prompt Brief */}
-          <div className="studio-panel scene-panel">
+          <div className="cinema-panel scene-panel">
             <div className="scene-eyebrow">{round.title}</div>
 
             {round.sceneImageUrl ? (
-              <div className="golden-frame">
+              <div className="cinema-frame">
                 <img
                   src={round.sceneImageUrl}
                   alt={round.title}
+                  loading="eager"
                   className="scene-image"
                 />
               </div>
             ) : (
               <div className="ai-brief-banner">
-                <Palette size={34} className="ai-brief-icon" />
+                <Palette size={30} className="ai-brief-icon" />
                 <div>
-                  <div className="ai-brief-tag">LIVE CLOUDFLARE FLUX ART CHALLENGE</div>
-                  <div className="ai-brief-sub">Whatever you type will be painted live in ~3 seconds!</div>
+                  <div className="ai-brief-tag">LIVE AI ART DIRECTION</div>
+                  <div className="ai-brief-sub">Cloudflare Flux paints your exact prompt live in ~3 seconds.</div>
                 </div>
               </div>
             )}
@@ -288,33 +321,33 @@ export function GameStage({ snapshot, clockOffsetMs, send, onLeave }: GameStageP
           </div>
 
           {/* Controller / Input Deck */}
-          <div className="studio-panel controller-panel">
+          <div className="cinema-panel controller-panel">
             {isTvSpectator ? (
               <div className="locked-state">
                 <div className="locked-icon">📺</div>
-                <h3>TV BIG SCREEN MODE</h3>
-                <p>Players are typing secretly on their phones right now!</p>
+                <h3>BIG SCREEN MODE</h3>
+                <p>Cast members are secretly typing on their phones right now.</p>
               </div>
             ) : snapshot.mySubmissionText ? (
               <div className="locked-state">
-                <div className="locked-icon">🔒</div>
-                <h3>LOCKED IN!</h3>
+                <div className="locked-icon">🎬</div>
+                <h3>TAKE LOCKED IN!</h3>
                 <div className="my-locked-quote">“{snapshot.mySubmissionText}”</div>
-                <p className="locked-sub">Waiting for the rest of the studio to finish...</p>
+                <p className="locked-sub">Waiting for the rest of the cast to wrap...</p>
                 <ReactionBar onReact={(emoji) => send({ type: 'send-reaction', emoji })} />
               </div>
             ) : (
               <form className="submit-form" onSubmit={handleSubmit}>
                 <div className="section-eyebrow">
                   {round.activeMode === 'bluff-shot'
-                    ? 'WRITE A FAKE BLUFF TO FOOL EVERYONE'
+                    ? 'PITCH A FAKE BLUFF TO FOOL THE ROOM'
                     : round.activeMode === 'prompt-panic'
-                      ? 'DESCRIBE YOUR HILARIOUS AI SCENE'
+                      ? 'DESCRIBE YOUR AI ART SCENE'
                       : 'WRITE YOUR FUNNIEST CAPTION'}
                 </div>
 
                 <textarea
-                  className="studio-textarea"
+                  className="cinema-textarea"
                   rows={3}
                   maxLength={110}
                   value={draft}
@@ -323,8 +356,8 @@ export function GameStage({ snapshot, clockOffsetMs, send, onLeave }: GameStageP
                     round.activeMode === 'bluff-shot'
                       ? 'Type a sneaky fake answer for the blank...'
                       : round.activeMode === 'prompt-panic'
-                        ? 'e.g. A grumpy raccoon DJing a neon laser rave...'
-                        : 'Type your funniest punchline...'
+                        ? 'e.g. Three raccoons in a trench coat driving a banana limo...'
+                        : 'Type your funniest caption...'
                   }
                   autoFocus
                 />
@@ -332,27 +365,27 @@ export function GameStage({ snapshot, clockOffsetMs, send, onLeave }: GameStageP
                 <div className="submit-meta-row">
                   <button
                     type="button"
-                    className="btn-mini btn-mini-cyan"
+                    className="btn-mini btn-mini-velvet"
                     onClick={handleInspire}
                   >
                     <Wand2 size={14} />
-                    <span>⚡ INSPIRE ME</span>
+                    <span>Inspire Me</span>
                   </button>
                   <span className="char-count">{draft.length}/110</span>
                 </div>
 
                 <button
                   type="submit"
-                  className="btn btn-pink btn-xl"
+                  className="btn btn-crimson btn-xl"
                   disabled={draft.trim().length < 2}
                 >
-                  <Lock size={19} />
-                  <span>LOCK IT IN!</span>
+                  <Lock size={18} />
+                  <span>LOCK IT IN</span>
                 </button>
               </form>
             )}
 
-            {/* Live Player Submission Status */}
+            {/* Live Cast Submission Status */}
             <div className="progress-roster">
               <div className="progress-label">
                 LOCKED IN: {round.submittedPlayerIds.length} / {activeContestants.length}
@@ -362,7 +395,7 @@ export function GameStage({ snapshot, clockOffsetMs, send, onLeave }: GameStageP
                   const done = round.submittedPlayerIds.includes(p.id);
                   return (
                     <div key={p.id} className={`mini-status ${done ? 'is-done' : ''}`}>
-                      <AvatarBadge avatarId={p.avatarId} size="xs" checked={done} />
+                      <AvatarBadge avatarId={p.avatarId} size="xs" checked={done} ring={false} />
                       <span>{p.name}</span>
                     </div>
                   );
@@ -375,11 +408,11 @@ export function GameStage({ snapshot, clockOffsetMs, send, onLeave }: GameStageP
 
       {/* ==================== PHASE 3: LIVE AI PAINTING (PROMPT PANIC) ==================== */}
       {snapshot.phase === 'ai-painting' && round && (
-        <div className="studio-panel painting-stage">
+        <div className="cinema-panel painting-stage">
           <div className="painting-header">
-            <Sparkles size={28} className="spin-slow" />
-            <h2>CLOUDFLARE AI ART STUDIO IS PAINTING LIVE!</h2>
-            <p>Generating every contestant’s custom masterpiece with Flux-1-Schnell...</p>
+            <Sparkles size={26} className="spin-slow" />
+            <h2>DEVELOPING FILM IN THE AI DARKROOM...</h2>
+            <p>Cloudflare Workers AI (Flux-1-Schnell) is painting every player’s entry live.</p>
           </div>
           <div className="painting-grid">
             {round.entries.map((entry, idx) => {
@@ -389,13 +422,13 @@ export function GameStage({ snapshot, clockOffsetMs, send, onLeave }: GameStageP
                   <div className="painting-easel">
                     {ready ? (
                       <div className="painting-done-badge">
-                        <Check size={28} />
-                        <span>MASTERPIECE #{idx + 1} READY!</span>
+                        <Check size={24} />
+                        <span>FRAME #{idx + 1} READY</span>
                       </div>
                     ) : (
                       <div className="painting-loader">
                         <div className="brush-spinner" />
-                        <span>Painting Canvas #{idx + 1}...</span>
+                        <span>Painting Frame #{idx + 1}...</span>
                       </div>
                     )}
                   </div>
@@ -407,20 +440,20 @@ export function GameStage({ snapshot, clockOffsetMs, send, onLeave }: GameStageP
         </div>
       )}
 
-      {/* ==================== PHASE 4: VOTE ==================== */}
+      {/* ==================== PHASE 4: VOTE (Two-Step Select + Confirm + 😂 Comedy Gold) ==================== */}
       {snapshot.phase === 'vote' && round && (
         <div className="vote-shell">
-          <div className="vote-banner studio-panel">
+          <div className="vote-banner cinema-panel">
             {round.sceneImageUrl && (
               <img src={round.sceneImageUrl} alt={round.title} className="vote-mini-scene" />
             )}
             <div className="vote-banner-copy">
               <div className="section-eyebrow">
                 {round.activeMode === 'bluff-shot'
-                  ? 'FIND THE ONE REAL STORY!'
+                  ? 'SPOT THE ONE REAL STORY'
                   : round.activeMode === 'prompt-panic'
-                    ? 'VOTE FOR THE GREATEST AI MASTERPIECE!'
-                    : 'VOTE FOR THE FUNNIEST CAPTION!'}
+                    ? 'GALLERY PREMIERE • VOTE FOR THE BEST FRAME'
+                    : 'CRITICS CHOICE • VOTE FOR THE FUNNIEST CAPTION'}
               </div>
               <h2 className="vote-headline">
                 {round.activeMode === 'bluff-shot'
@@ -428,7 +461,9 @@ export function GameStage({ snapshot, clockOffsetMs, send, onLeave }: GameStageP
                   : round.promptText}
               </h2>
               <div className="vote-sub-hint">
-                Tap a card to cast your vote — and tap 😂 to award bonus <strong>Comedy Gold</strong> points!
+                {hasLockedVote
+                  ? 'Vote locked! Waiting for the rest of the theater...'
+                  : '1. Tap a card to select your vote  ·  2. Optionally tap 😂 for bonus Comedy Gold  ·  3. Lock in below!'}
               </div>
             </div>
           </div>
@@ -436,22 +471,37 @@ export function GameStage({ snapshot, clockOffsetMs, send, onLeave }: GameStageP
           <div className={round.activeMode === 'prompt-panic' ? 'gallery-vote-grid' : 'choice-vote-grid'}>
             {round.entries.map((entry, idx) => {
               const isMine = entry.authorId === snapshot.myPlayerId;
-              const isMyVote = (selectedVote || snapshot.myVotedEntryId) === entry.id;
-              const isMyLaugh = (selectedLaugh || snapshot.myLaughEntryId) === entry.id;
+              const activeVoteId = snapshot.myVotedEntryId || pendingVote;
+              const activeLaughId = snapshot.myLaughEntryId || pendingLaugh;
+              const isSelected = activeVoteId === entry.id;
+              const isLaugh = activeLaughId === entry.id;
+              const canPick = !isMine && !isTvSpectator && !hasLockedVote;
 
               return (
                 <div
                   key={entry.id}
-                  className={`vote-card ${isMyVote ? 'is-voted' : ''} ${isMine ? 'is-mine' : ''}`}
+                  className={`vote-card ${isSelected ? 'is-voted' : ''} ${isMine ? 'is-mine' : ''}`}
                 >
                   {round.activeMode === 'prompt-panic' && entry.imageUrl && (
                     <button
                       type="button"
                       className="gallery-art-wrap"
-                      onClick={() => setZoomImage({ url: entry.imageUrl!, caption: entry.text })}
-                      title="Tap to zoom artwork"
+                      onClick={() =>
+                        setZoomEntry({
+                          id: entry.id,
+                          url: entry.imageUrl!,
+                          caption: entry.text,
+                          canVote: canPick,
+                        })
+                      }
+                      title="Tap to inspect full artwork"
                     >
-                      <img src={entry.imageUrl} alt={entry.text} className="gallery-art-img" />
+                      <img
+                        src={entry.imageUrl}
+                        alt={entry.text}
+                        loading="eager"
+                        className="gallery-art-img"
+                      />
                       <span className="gallery-num">#{idx + 1}</span>
                     </button>
                   )}
@@ -461,23 +511,33 @@ export function GameStage({ snapshot, clockOffsetMs, send, onLeave }: GameStageP
 
                     <div className="vote-card-actions">
                       {isTvSpectator ? (
-                        <span className="mine-badge">VOTE ON PHONES 📱</span>
+                        <span className="mine-badge">VOTE ON PHONES</span>
                       ) : isMine ? (
-                        <span className="mine-badge">YOUR ENTRY ✨</span>
+                        <span className="mine-badge">YOUR ENTRY</span>
                       ) : (
                         <>
                           <button
                             type="button"
-                            className={`btn-vote ${isMyVote ? 'is-active' : ''}`}
-                            onClick={() => handleVote(entry.id)}
+                            disabled={hasLockedVote}
+                            className={`btn-vote ${isSelected ? 'is-active' : ''}`}
+                            onClick={() => {
+                              soundEngine.playPop();
+                              setPendingVote(entry.id);
+                            }}
                           >
-                            {isMyVote ? '✓ VOTED!' : round.activeMode === 'bluff-shot' ? 'THIS IS REAL!' : 'VOTE CROWN 👑'}
+                            {isSelected
+                              ? hasLockedVote
+                                ? '✓ VOTED'
+                                : '✓ SELECTED'
+                              : round.activeMode === 'bluff-shot'
+                                ? 'SELECT AS REAL'
+                                : 'SELECT WINNER'}
                           </button>
                           <button
                             type="button"
-                            className={`btn-laugh ${isMyLaugh ? 'is-active' : ''}`}
+                            className={`btn-laugh ${isLaugh ? 'is-active' : ''}`}
                             onClick={() => handleToggleLaugh(entry.id)}
-                            title="Award 😂 Comedy Gold bonus!"
+                            title="Award 😂 Comedy Gold (+250 pts)"
                           >
                             😂
                           </button>
@@ -490,10 +550,33 @@ export function GameStage({ snapshot, clockOffsetMs, send, onLeave }: GameStageP
             })}
           </div>
 
-          <div className="vote-footer">
-            <div className="progress-label">
-              VOTES IN: {round.votedPlayerIds.length} / {activeContestants.length}
+          {/* Sticky Confirm Vote Dock */}
+          {!isTvSpectator && (
+            <div className="vote-confirm-dock cinema-panel">
+              <div className="progress-label" style={{ margin: 0 }}>
+                BALLOTS CAST: {round.votedPlayerIds.length} / {activeContestants.length}
+              </div>
+
+              {hasLockedVote ? (
+                <div className="vote-locked-pill">
+                  <Check size={16} />
+                  <span>Ballot Locked In!</span>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  className="btn btn-crimson"
+                  disabled={!pendingVote}
+                  onClick={handleConfirmVote}
+                >
+                  <Lock size={16} />
+                  <span>{pendingVote ? 'LOCK IN VOTE' : 'TAP A CARD TO SELECT'}</span>
+                </button>
+              )}
             </div>
+          )}
+
+          <div className="reaction-footer-center">
             <ReactionBar onReact={(emoji) => send({ type: 'send-reaction', emoji })} />
           </div>
         </div>
@@ -503,14 +586,16 @@ export function GameStage({ snapshot, clockOffsetMs, send, onLeave }: GameStageP
       {snapshot.phase === 'reveal' && round && (
         <div className="reveal-shell">
           <div className="host-quip-banner">
-            <span className="quip-mic">🎙️</span>
-            <div>
-              <div className="quip-label">STUDIO HOST VERDICT</div>
+            {round.sceneImageUrl && (
+              <img src={round.sceneImageUrl} alt={round.title} className="reveal-thumb" />
+            )}
+            <div className="quip-copy">
+              <div className="quip-label">DIRECTOR’S VERDICT</div>
               <div className="quip-text">“{round.hostQuip}”</div>
             </div>
           </div>
 
-          <div className={round.activeMode === 'prompt-panic' ? 'gallery-vote-grid' : 'reveal-grid'}>
+          <div className={round.activeMode === 'prompt-panic' ? 'gallery-reveal-grid' : 'reveal-grid'}>
             {round.entries.map((entry) => {
               const author = playerMap.get(entry.authorId);
               const isTruth = Boolean(entry.isTruth);
@@ -532,30 +617,33 @@ export function GameStage({ snapshot, clockOffsetMs, send, onLeave }: GameStageP
 
                   <div className="reveal-top">
                     {isTruth ? (
-                      <div className="truth-pill">✅ THE REAL ABSURD TRUTH!</div>
+                      <div className="truth-pill">✓ THE REAL STORY</div>
                     ) : entry.authorId === 'HOUSE' ? (
-                      <div className="house-pill">🎩 STUDIO HOUSE DECOY</div>
+                      <div className="house-pill">STUDIO DECOY</div>
                     ) : author ? (
                       <div className="reveal-author">
-                        <AvatarBadge avatarId={author.avatarId} size="xs" crown={Boolean(isWinner)} />
-                        <span>{author.name}</span>
-                        {isWinner && <span className="crown-tag">👑 ROUND WINNER</span>}
+                        <AvatarBadge avatarId={author.avatarId} size="xs" ring={false} />
+                        <span className="reveal-author-name">{author.name}</span>
+                        {isWinner && <span className="crown-tag">👑 WINNER</span>}
                       </div>
                     ) : null}
 
                     {(entry.pointsAwarded ?? 0) > 0 && (
-                      <span className="pts-pop">+{entry.pointsAwarded} PTS</span>
+                      <span className="pts-pop">+{entry.pointsAwarded?.toLocaleString()} PTS</span>
                     )}
                   </div>
 
                   <div className="reveal-quote">“{entry.text}”</div>
 
-                  {/* Who voted for this entry */}
                   <div className="reveal-voters">
                     {entry.voterIds.length > 0 ? (
                       <div className="voter-chips">
                         <span className="voter-label">
-                          {isTruth ? '🎯 Nailed it:' : round.activeMode === 'bluff-shot' ? '🤡 Fooled:' : '❤️ Votes:'}
+                          {isTruth
+                            ? 'Spotted it:'
+                            : round.activeMode === 'bluff-shot'
+                              ? 'Fooled:'
+                              : 'Votes:'}
                         </span>
                         {entry.voterIds.map((vid) => {
                           const v = playerMap.get(vid);
@@ -569,12 +657,12 @@ export function GameStage({ snapshot, clockOffsetMs, send, onLeave }: GameStageP
                         })}
                       </div>
                     ) : (
-                      <span className="voter-empty">No votes on this one!</span>
+                      <span className="voter-empty">No votes on this take</span>
                     )}
 
                     {entry.laughVoterIds.length > 0 && (
                       <span className="laugh-pill">
-                        😂 ×{entry.laughVoterIds.length} Comedy Gold!
+                        😂 ×{entry.laughVoterIds.length} Comedy Gold
                       </span>
                     )}
                   </div>
@@ -583,22 +671,35 @@ export function GameStage({ snapshot, clockOffsetMs, send, onLeave }: GameStageP
             })}
           </div>
 
-          <div className="vote-footer">
+          <div className="stage-bottom-bar">
             <ReactionBar onReact={(emoji) => send({ type: 'send-reaction', emoji })} />
+            {isHost && (
+              <button
+                type="button"
+                className="btn btn-crimson"
+                onClick={() => {
+                  soundEngine.playClick();
+                  send({ type: 'advance-phase' });
+                }}
+              >
+                <span>Scoreboard</span>
+                <FastForward size={16} />
+              </button>
+            )}
           </div>
         </div>
       )}
 
       {/* ==================== PHASE 6: SCOREBOARD ==================== */}
       {snapshot.phase === 'scoreboard' && round && (
-        <div className="studio-panel scoreboard-panel">
-          <div className="section-eyebrow">AFTER ROUND {round.roundNumber}</div>
-          <h2 className="scoreboard-title">🏆 STUDIO LEADERBOARD</h2>
+        <div className="cinema-panel scoreboard-panel">
+          <div className="section-eyebrow">AFTER SCENE {round.roundNumber}</div>
+          <h2 className="scoreboard-title">BOX OFFICE STANDINGS</h2>
 
           <div className="leaderboard-list">
             {rankedPlayers.map((p, idx) => {
               const topScore = Math.max(1000, rankedPlayers[0]?.score || 1000);
-              const pct = Math.max(12, Math.round((p.score / topScore) * 100));
+              const pct = Math.max(10, Math.round((p.score / topScore) * 100));
               const delta = round.roundDeltas[p.id];
 
               return (
@@ -608,7 +709,7 @@ export function GameStage({ snapshot, clockOffsetMs, send, onLeave }: GameStageP
                   <div className="lb-info">
                     <div className="lb-name-line">
                       <span className="lb-name">{p.name}</span>
-                      {p.streak >= 2 && <span className="streak-pill">🔥 {p.streak}x STREAK</span>}
+                      {p.streak >= 2 && <span className="streak-pill">🔥 {p.streak}x</span>}
                       {delta && delta.total > 0 && (
                         <span className="delta-pill">+{delta.total.toLocaleString()}</span>
                       )}
@@ -617,7 +718,11 @@ export function GameStage({ snapshot, clockOffsetMs, send, onLeave }: GameStageP
                       <div className="lb-bar-fill" style={{ width: `${pct}%` }} />
                     </div>
                     {delta && delta.reasons.length > 0 && (
-                      <div className="lb-reasons">{delta.reasons.join(' • ')}</div>
+                      <div className="lb-reasons-row">
+                        {delta.reasons.map((r, i) => (
+                          <span key={i} className="lb-reason-chip">{r}</span>
+                        ))}
+                      </div>
                     )}
                   </div>
                   <div className="lb-score">{p.score.toLocaleString()}</div>
@@ -625,15 +730,33 @@ export function GameStage({ snapshot, clockOffsetMs, send, onLeave }: GameStageP
               );
             })}
           </div>
+
+          {isHost && (
+            <div style={{ marginTop: 18, display: 'flex', justifyContent: 'flex-end' }}>
+              <button
+                type="button"
+                className="btn btn-crimson"
+                onClick={() => {
+                  soundEngine.playClick();
+                  send({ type: 'advance-phase' });
+                }}
+              >
+                <span>
+                  {round.roundNumber < snapshot.settings.totalRounds ? 'Next Scene' : 'Awards Ceremony'}
+                </span>
+                <FastForward size={16} />
+              </button>
+            </div>
+          )}
         </div>
       )}
 
       {/* ==================== PHASE 7: PODIUM FINALE ==================== */}
       {snapshot.phase === 'podium' && (
         <div className="podium-shell">
-          <div className="studio-panel podium-panel">
-            <div className="podium-eyebrow">🎬 THAT’S A WRAP!</div>
-            <h2 className="podium-title">GOLDEN FRAME CHAMPIONS</h2>
+          <div className="cinema-panel podium-panel">
+            <div className="podium-eyebrow">THAT’S A WRAP!</div>
+            <h2 className="podium-title">THE GOLDEN FRAME AWARDS</h2>
 
             <div className="podium-stage">
               {/* 2nd Place */}
@@ -646,11 +769,11 @@ export function GameStage({ snapshot, clockOffsetMs, send, onLeave }: GameStageP
                 </div>
               )}
 
-              {/* 1st Place */}
+              {/* 1st Place — single floating crown above avatar (no double crown!) */}
               {rankedPlayers[0] && (
                 <div className="podium-col podium-1">
-                  <Crown size={36} className="champ-crown-icon" />
-                  <AvatarBadge avatarId={rankedPlayers[0].avatarId} size="xl" crown />
+                  <Crown size={32} className="champ-crown-icon" />
+                  <AvatarBadge avatarId={rankedPlayers[0].avatarId} size="xl" crown={false} />
                   <div className="podium-name is-champ">{rankedPlayers[0].name}</div>
                   <div className="podium-pts is-champ">
                     {rankedPlayers[0].score.toLocaleString()} pts
@@ -674,7 +797,8 @@ export function GameStage({ snapshot, clockOffsetMs, send, onLeave }: GameStageP
             {snapshot.awards.length > 0 && (
               <div className="awards-section">
                 <div className="section-eyebrow">
-                  <Trophy size={14} style={{ display: 'inline', verticalAlign: '-2px' }} /> SPECIAL STUDIO AWARDS
+                  <Trophy size={13} style={{ display: 'inline', verticalAlign: '-2px', marginRight: 6 }} />
+                  ACADEMY SUPERLATIVES
                 </div>
                 <div className="awards-grid">
                   {snapshot.awards.map((aw) => (
@@ -695,28 +819,28 @@ export function GameStage({ snapshot, clockOffsetMs, send, onLeave }: GameStageP
               {isHost && (
                 <button
                   type="button"
-                  className="btn btn-pink btn-xl"
+                  className="btn btn-crimson btn-xl"
                   onClick={() => {
                     soundEngine.playRoundIntro();
                     send({ type: 'play-again', keepScores: false });
                   }}
                 >
-                  <RotateCcw size={20} />
-                  <span>PLAY AGAIN!</span>
+                  <RotateCcw size={18} />
+                  <span>PLAY AGAIN</span>
                 </button>
               )}
 
-              <button type="button" className="btn btn-cyan" onClick={() => void copyMatchRecap()}>
-                <Share2 size={18} />
-                <span>{recapCopied ? 'RECAP COPIED!' : 'COPY MATCH RECAP'}</span>
+              <button type="button" className="btn btn-velvet" onClick={() => void copyMatchRecap()}>
+                <Share2 size={16} />
+                <span>{recapCopied ? 'Recap Copied' : 'Copy Recap'}</span>
               </button>
 
-              <button type="button" className="btn btn-ghost" onClick={onLeave}>
-                HOME
+              <button type="button" className="btn btn-velvet" onClick={onLeave}>
+                Home
               </button>
             </div>
 
-            <div style={{ marginTop: 18 }}>
+            <div className="reaction-footer-center" style={{ marginTop: 14 }}>
               <ReactionBar onReact={(emoji) => send({ type: 'send-reaction', emoji })} />
             </div>
           </div>
@@ -724,19 +848,35 @@ export function GameStage({ snapshot, clockOffsetMs, send, onLeave }: GameStageP
       )}
 
       {/* Fullscreen Lightbox for Prompt Panic AI Artworks */}
-      {zoomImage && (
-        <div className="lightbox-backdrop" onClick={() => setZoomImage(null)}>
+      {zoomEntry && (
+        <div className="lightbox-backdrop" onClick={() => setZoomEntry(null)}>
           <div className="lightbox-card" onClick={(e) => e.stopPropagation()}>
             <button
               type="button"
               className="lightbox-close"
-              onClick={() => setZoomImage(null)}
+              onClick={() => setZoomEntry(null)}
               aria-label="Close zoom"
             >
               <X size={20} />
             </button>
-            <img src={zoomImage.url} alt={zoomImage.caption} className="lightbox-img" />
-            <div className="lightbox-caption">“{zoomImage.caption}”</div>
+            <img src={zoomEntry.url} alt={zoomEntry.caption} className="lightbox-img" />
+            <div className="lightbox-footer">
+              <div className="lightbox-caption">“{zoomEntry.caption}”</div>
+              {zoomEntry.canVote && (
+                <button
+                  type="button"
+                  className="btn btn-crimson"
+                  onClick={() => {
+                    soundEngine.playPop();
+                    setPendingVote(zoomEntry.id);
+                    setZoomEntry(null);
+                  }}
+                >
+                  <Check size={16} />
+                  <span>Select This Frame</span>
+                </button>
+              )}
+            </div>
           </div>
         </div>
       )}

@@ -9,22 +9,22 @@
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Plus+Jakarta+Sans:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #0b071d;
-      --surface: #151033;
-      --surface-2: #1f174a;
-      --border: rgba(255, 255, 255, 0.12);
-      --pink: #ff2e88;
-      --cyan: #00e5ff;
-      --gold: #ffc83d;
-      --lime: #39ff88;
-      --purple: #a855f7;
-      --text: #f8f7ff;
-      --muted: #b8b0dc;
+      --bg: #0d0a0e;
+      --surface: #18131b;
+      --surface-2: #221b26;
+      --border: rgba(245, 226, 190, 0.14);
+      --pink: #c92a3e;
+      --cyan: #eab963;
+      --gold: #eab963;
+      --lime: #34d399;
+      --purple: #b8842c;
+      --text: #fbf5e9;
+      --muted: #b5a99d;
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      background: radial-gradient(circle at 18% 0%, #2a145c, var(--bg) 52%);
+      background: radial-gradient(ellipse at 50% -10%, #261820, var(--bg) 58%);
       color: var(--text);
       font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
       line-height: 1.6;
@@ -440,6 +440,17 @@ POST /api/media/warm            -> Idempotent on-demand warmer for R2 cache</pre
       <section id="changelog">
         <h2>📋 Changelog &amp; Roadmap</h2>
         <div class="card">
+          <h3>v1.1.0 — Movie Night Cinema Premiere Overhaul &amp; Bug Hunt</h3>
+          <ul class="checklist">
+            <li>Redesigned entire UI into a restrained, warm <strong>Movie Night / Grand Cinema Premiere</strong> aesthetic (theater obsidian, cinema crimson primary CTA, champagne gold highlights, calm velvet secondary buttons — zero rainbow clutter).</li>
+            <li>Added Host / Join tab switcher on Landing so 100% of hero, persona picker, primary CTAs, modes, and film stills fit cleanly above the fold on <code>1280×800</code> desktop screens.</li>
+            <li>Upgraded Vote phase to Two-Step Select + Lock Vote dock (also inside zoom lightbox) preventing accidental mobile taps and guaranteeing time to award 😂 Comedy Gold before bots end voting.</li>
+            <li>Fixed Prompt Panic Round Winner scoring so <code>👑 WINNER</code> always matches the top point-scoring entry (including Comedy Gold bonuses).</li>
+            <li>Fixed AI bot prompt truncation via clean word-boundary trimming, prevented duplicate mascot avatar assignments between humans and bots, blocked duplicate Bluff Shot submissions, and preloaded scene &amp; live AI artworks during transitions.</li>
+            <li>Fixed Prompt Panic 1:1 gallery aspect ratio, balanced 2×2 Reveal grids, avatar crown placement (eliminating ear overlap and Podium double crown), and cache-busted healed Flux JPEGs (<code>?v=2</code>).</li>
+          </ul>
+        </div>
+        <div class="card" style="margin-top:14px;">
           <h3>v1.0.0 — Initial Launch</h3>
           <ul class="checklist">
             <li>Built full-stack React 19 + Vite + TypeScript + Cloudflare Workers + Durable Objects multiplayer engine.</li>
@@ -490,7 +501,7 @@ POST /api/media/warm            -> Idempotent on-demand warmer for R2 cache</pre
 
     document.getElementById('avatar-gallery').innerHTML = avatars.map(([id, label]) => `
       <div class="gallery-card">
-        <img src="${LIVE_BASE}/api/art/avatar/${id}" alt="${label}" loading="lazy" />
+        <img src="${LIVE_BASE}/api/art/avatar/${id}?v=2" alt="${label}" loading="lazy" />
         <div class="gallery-meta">${label}</div>
       </div>
     `).join('');

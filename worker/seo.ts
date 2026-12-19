@@ -102,25 +102,25 @@ function seoLayout(opts: {
   <meta name="twitter:title" content="${escapeHtml(opts.title)}" />
   <meta name="twitter:description" content="${escapeHtml(opts.description)}" />
   <meta name="twitter:image" content="${escapeHtml(ogImg)}" />
-  <meta name="theme-color" content="#0f0a26" />
+  <meta name="theme-color" content="#0d0a0e" />
   ${opts.jsonLd ? `<script type="application/ld+json">${JSON.stringify(opts.jsonLd)}</script>` : ''}
   <style>
-    :root { --bg:#0d0a1f; --card:#191238; --pink:#ff2e88; --cyan:#00e5ff; --gold:#ffc83d; --lime:#39ff88; --text:#f8f7ff; --muted:#b8b0d8; }
+    :root { --bg:#0d0a0e; --card:#18131b; --crimson:#c92a3e; --gold:#eab963; --text:#fbf5e9; --muted:#b5a99d; }
     * { box-sizing: border-box; }
-    body { margin:0; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; background: radial-gradient(circle at 20% 0%, #2a1458, var(--bg) 55%); color: var(--text); line-height: 1.65; }
-    a { color: var(--cyan); text-decoration: none; }
+    body { margin:0; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; background: radial-gradient(ellipse at 50% -10%, #261820, var(--bg) 60%); color: var(--text); line-height: 1.65; }
+    a { color: var(--gold); text-decoration: none; }
     .wrap { max-width: 960px; margin: 0 auto; padding: 32px 20px 80px; }
-    nav { display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; margin-bottom:40px; padding-bottom:18px; border-bottom:1px solid rgba(255,255,255,0.12); }
-    .brand { font-weight:900; font-size:1.35rem; letter-spacing:0.04em; color: var(--gold); }
-    .nav-links { display:flex; gap:18px; font-weight:700; font-size:0.95rem; }
-    .cta { display:inline-block; background: linear-gradient(135deg, var(--pink), #ff7a00); color:#fff; padding:12px 24px; border-radius:14px; font-weight:900; box-shadow:0 6px 0 #9f1249; }
-    h1 { font-size: clamp(2rem, 5vw, 3.2rem); line-height:1.1; margin:0 0 14px; }
-    h2 { font-size:1.55rem; color: var(--gold); margin-top:34px; }
-    .lead { font-size:1.12rem; color: var(--muted); max-width:680px; }
+    nav { display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; margin-bottom:40px; padding-bottom:18px; border-bottom:1px solid rgba(245,226,190,0.14); }
+    .brand { font-weight:900; font-size:1.3rem; letter-spacing:0.06em; color: var(--cream, #fbf5e9); }
+    .nav-links { display:flex; align-items:center; gap:18px; font-weight:700; font-size:0.92rem; }
+    .cta { display:inline-block; background: linear-gradient(180deg, var(--crimson), #a51c2d); color:#fffaf2; padding:10px 20px; border-radius:12px; font-weight:800; box-shadow:0 4px 0 #630f1a; }
+    h1 { font-size: clamp(2rem, 5vw, 3.1rem); line-height:1.1; margin:0 0 14px; }
+    h2 { font-size:1.5rem; color: var(--gold); margin-top:34px; }
+    .lead { font-size:1.08rem; color: var(--muted); max-width:680px; }
     .grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap:18px; margin-top:24px; }
-    .card { background: var(--card); border:1px solid rgba(255,255,255,0.12); border-radius:20px; padding:22px; }
-    .badge { display:inline-block; font-size:0.75rem; font-weight:900; letter-spacing:0.08em; padding:4px 10px; border-radius:999px; background:rgba(255,255,255,0.1); color:var(--cyan); margin-bottom:8px; }
-    footer { margin-top:56px; padding-top:22px; border-top:1px solid rgba(255,255,255,0.12); color:var(--muted); font-size:0.9rem; display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px; }
+    .card { background: var(--card); border:1px solid rgba(245,226,190,0.14); border-radius:18px; padding:22px; }
+    .badge { display:inline-block; font-size:0.72rem; font-weight:800; letter-spacing:0.1em; padding:4px 10px; border-radius:999px; background:rgba(234,185,99,0.14); color:var(--gold); margin-bottom:8px; }
+    footer { margin-top:56px; padding-top:22px; border-top:1px solid rgba(245,226,190,0.14); color:var(--muted); font-size:0.9rem; display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px; }
   </style>
 </head>
 <body>

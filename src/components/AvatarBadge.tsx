@@ -5,6 +5,7 @@ interface AvatarBadgeProps {
   avatarId: string;
   size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl';
   crown?: boolean;
+  crownLabel?: string;
   checked?: boolean;
   ring?: boolean;
 }
@@ -12,15 +13,16 @@ interface AvatarBadgeProps {
 const SIZE_MAP = {
   xs: 28,
   sm: 38,
-  md: 52,
-  lg: 68,
-  xl: 92,
+  md: 48,
+  lg: 64,
+  xl: 86,
 };
 
 export function AvatarBadge({
   avatarId,
   size = 'md',
   crown = false,
+  crownLabel = 'Leader',
   checked = false,
   ring = true,
 }: AvatarBadgeProps) {
@@ -30,21 +32,18 @@ export function AvatarBadge({
 
   return (
     <div
-      className="avatar-badge"
+      className={`avatar-badge ${ring ? 'has-ring' : ''}`}
       style={{
         width: px,
         height: px,
-        borderColor: ring ? avatar.color : 'transparent',
-        boxShadow: ring ? `0 0 18px ${avatar.color}55` : 'none',
-        background: `radial-gradient(circle at 30% 25%, ${avatar.accent}, ${avatar.color})`,
       }}
       title={avatar.name}
     >
       {!imgFailed ? (
         <img
-          src={`/api/art/avatar/${avatar.id}`}
+          src={`/api/art/avatar/${avatar.id}?v=2`}
           alt={avatar.name}
-          loading="lazy"
+          loading="eager"
           onError={() => setImgFailed(true)}
           className="avatar-img"
         />
@@ -53,7 +52,7 @@ export function AvatarBadge({
           {avatar.emoji}
         </span>
       )}
-      {crown && <span className="avatar-crown" aria-label="Crown">👑</span>}
+      {crown && <span className="avatar-crown" aria-label={crownLabel}>👑</span>}
       {checked && <span className="avatar-check" aria-label="Ready">✓</span>}
     </div>
   );

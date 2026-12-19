@@ -179,6 +179,22 @@ export async function getOrGenerateVoiceClip(
   }
 }
 
+function trimToCompletePhrase(raw: string, maxLen = 96): string {
+  const cleaned = raw
+    .replace(/[\r\n\t]+/g, ' ')
+    .replace(/^["'“”•\-\s]+|["'“”\s]+$/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+  if (cleaned.length <= maxLen) return cleaned;
+  // Prefer ending at a clean sentence boundary if available
+  const slice = cleaned.slice(0, maxLen);
+  const punctIdx = Math.max(slice.lastIndexOf('.'), slice.lastIndexOf('!'), slice.lastIndexOf('?'));
+  if (punctIdx >= 36) return slice.slice(0, punctIdx + 1).trim();
+  // Otherwise trim cleanly at the last full word (never cut mid-word!)
+  const spaceIdx = slice.lastIndexOf(' ');
+  return (spaceIdx >= 24 ? slice.slice(0, spaceIdx) : slice).replace(/[,;:\-]+$/, '').trim();
+}
+
 export async function generateBotSubmission(
   env: WorkerEnv,
   opts: {
@@ -199,31 +215,27 @@ export async function generateBotSubmission(
   try {
     const instruction =
       opts.mode === 'bluff-shot'
-        ? `You are playing a Jackbox Fibbage-style party game. Persona: ${opts.persona}. Write ONE short hilarious fake answer (4 to 11 words, lowercase phrase that fits naturally into the blank _____) to fool friends. Do NOT copy the real truth ("${opts.truthAnswer || ''}"). Return ONLY the phrase, no quotes, no punctuation at the end.`
+        ? `You are playing a Jackbox Fibbage-style party game. Persona: ${opts.persona}. Write ONE complete, short hilarious fake phrase (4 to 10 words, lowercase, fits naturally into the blank _____) to fool friends. Do NOT copy the real truth ("${opts.truthAnswer || ''}"). Return ONLY the complete phrase, no quotes, no trailing period.`
         : opts.mode === 'caption-chaos'
-          ? `You are playing a hilarious meme caption party game. Persona: ${opts.persona}. Write ONE punchy, laugh-out-loud caption (5 to 14 words) for the prompt. Return ONLY the caption, no quotes.`
-          : `You are playing an AI image-generation party game. Persona: ${opts.persona}. Write ONE absurd, vivid visual cartoon scene prompt (7 to 16 words) answering the challenge. Return ONLY the visual scene description, no quotes.`;
+          ? `You are playing a hilarious meme caption party game. Persona: ${opts.persona}. Write ONE complete, punchy, laugh-out-loud caption (5 to 12 words max). Return ONLY the finished caption, no quotes.`
+          : `You are playing an AI image-generation party game. Persona: ${opts.persona}. Write ONE complete, concise, vivid cartoon visual scene prompt (7 to 13 words max, under 80 characters). Finish the full thought cleanly. Return ONLY the visual scene description, no quotes.`;
 
     const aiPromise = env.AI.run('@cf/meta/llama-3.1-8b-instruct-fast' as keyof AiModels, {
       messages: [
         { role: 'system', content: instruction },
         { role: 'user', content: `Prompt: ${opts.promptText}` },
       ],
-      max_tokens: 45,
-      temperature: 0.92,
+      max_tokens: 72,
+      temperature: 0.9,
     } as never);
 
-    const timeoutPromise = new Promise<null>((resolve) => setTimeout(() => resolve(null), 3200));
+    const timeoutPromise = new Promise<null>((resolve) => setTimeout(() => resolve(null), 3500));
     const res = (await Promise.race([aiPromise, timeoutPromise])) as { response?: string } | null;
 
     if (res && typeof res.response === 'string') {
-      const cleaned = res.response
-        .trim()
-        .replace(/^["'“”]+|["'“”]+$/g, '')
-        .replace(/\s+/g, ' ')
-        .slice(0, 95);
+      const cleaned = trimToCompletePhrase(res.response, 92);
       if (
-        cleaned.length >= 4 &&
+        cleaned.length >= 6 &&
         !opts.usedTexts.has(cleaned.toLowerCase()) &&
         cleaned.toLowerCase() !== (opts.truthAnswer || '').toLowerCase()
       ) {

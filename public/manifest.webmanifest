@@ -1,11 +1,11 @@
 {
-  "name": "FRAME UP! — Visual AI Party Game",
+  "name": "FRAME UP! — Movie Night AI Party Game",
   "short_name": "FRAME UP!",
   "description": "Free multiplayer browser and phone party game with visual bluffing, live AI art duels, and caption battles.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#0c0820",
-  "theme_color": "#ff2e88",
+  "background_color": "#0d0a0e",
+  "theme_color": "#c92a3e",
   "icons": [
     {
       "src": "/favicon.svg",

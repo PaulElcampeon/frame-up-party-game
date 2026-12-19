@@ -41,7 +41,7 @@ export function LobbyView({ snapshot, send, onLeave }: LobbyViewProps) {
       try {
         await navigator.share({
           title: `Join Room ${snapshot.roomCode} in FRAME UP!`,
-          text: `Grab your phone and join my FRAME UP! party game — Room Code: ${snapshot.roomCode}`,
+          text: `Grab your phone and join my FRAME UP! movie-night party game — Room Code: ${snapshot.roomCode}`,
           url: inviteUrl,
         });
         return;
@@ -55,35 +55,37 @@ export function LobbyView({ snapshot, send, onLeave }: LobbyViewProps) {
   return (
     <div className="lobby-shell">
       <div className="lobby-grid">
-        {/* Left: Room Code + QR + Roster */}
-        <div className="studio-panel lobby-invite-panel">
-          <div className="invite-header">
-            <div>
-              <div className="section-eyebrow">STUDIO ROOM CODE</div>
+        {/* Left: Cinema Ticket Stub + QR + Cast Roster */}
+        <div className="cinema-panel lobby-invite-panel">
+          <div className="ticket-header">
+            <div className="ticket-copy">
+              <div className="section-eyebrow">ADMIT ONE • ROOM CODE</div>
               <div className="room-code-giant" data-testid="room-code">
                 {snapshot.roomCode}
               </div>
-              <p className="invite-hint">Scan QR or enter code at <strong>{window.location.host}</strong></p>
+              <div className="invite-url-pill" title={inviteUrl}>
+                {window.location.host}
+              </div>
             </div>
-            <QrCodeBox url={inviteUrl} size={126} />
+            <QrCodeBox url={inviteUrl} size={118} />
           </div>
 
           <div className="invite-actions">
-            <button type="button" className="btn btn-cyan" onClick={() => void copyInvite()}>
-              {copied ? <Check size={17} /> : <Copy size={17} />}
-              <span>{copied ? 'LINK COPIED!' : 'COPY INVITE LINK'}</span>
+            <button type="button" className="btn btn-velvet" onClick={() => void copyInvite()}>
+              {copied ? <Check size={16} /> : <Copy size={16} />}
+              <span>{copied ? 'Link Copied' : 'Copy Invite Link'}</span>
             </button>
-            <button type="button" className="btn btn-ghost" onClick={() => void shareInvite()}>
-              <Share2 size={17} />
-              <span>SHARE</span>
+            <button type="button" className="btn btn-velvet" onClick={() => void shareInvite()}>
+              <Share2 size={16} />
+              <span>Share</span>
             </button>
           </div>
 
-          {/* Player Roster */}
+          {/* Cast Roster */}
           <div className="roster-section">
             <div className="roster-head">
               <div className="section-eyebrow">
-                CONTESTANTS ({snapshot.players.length}/10)
+                CAST IN THEATER ({snapshot.players.length}/10)
               </div>
               {isHost && snapshot.players.length < 10 && (
                 <button
@@ -95,7 +97,7 @@ export function LobbyView({ snapshot, send, onLeave }: LobbyViewProps) {
                   }}
                 >
                   <Bot size={14} />
-                  <span>+ ADD AI BOT</span>
+                  <span>Add AI Bot</span>
                 </button>
               )}
             </div>
@@ -109,20 +111,20 @@ export function LobbyView({ snapshot, send, onLeave }: LobbyViewProps) {
                     key={p.id}
                     className={`player-chip ${isMe ? 'is-me' : ''} ${!p.connected && !p.isBot ? 'is-offline' : ''}`}
                   >
-                    <AvatarBadge avatarId={p.avatarId} size="sm" crown={p.isHost} />
+                    <AvatarBadge avatarId={p.avatarId} size="sm" crown={p.isHost} crownLabel="Director" />
                     <div className="player-chip-meta">
                       <div className="player-chip-name">
                         {p.name} {isMe && <span className="tag-you">YOU</span>}
                       </div>
                       <div className="player-chip-sub">
                         {p.isBot
-                          ? '🤖 AI Comedy Bot'
+                          ? 'AI Cast Member'
                           : isTvSpectator
-                            ? '📺 Big Screen Host'
+                            ? 'Big Screen Host'
                             : p.isHost
-                              ? '👑 Show Host'
+                              ? 'Director / Host'
                               : p.connected
-                                ? '📱 Ready on Phone'
+                                ? 'Ready on Phone'
                                 : 'Reconnecting...'}
                       </div>
                     </div>
@@ -146,20 +148,21 @@ export function LobbyView({ snapshot, send, onLeave }: LobbyViewProps) {
           </div>
 
           <div className="lobby-react-wrap">
-            <span className="lobby-react-label">TEST THE CROWD HYPE:</span>
+            <span className="lobby-react-label">AUDIENCE REACTIONS</span>
             <ReactionBar onReact={(emoji) => send({ type: 'send-reaction', emoji })} />
           </div>
         </div>
 
-        {/* Right: Host Show Console */}
-        <div className="studio-panel lobby-settings-panel">
+        {/* Right: Director's Projection Booth */}
+        <div className="cinema-panel lobby-settings-panel">
           <div className="section-eyebrow">
-            <Settings2 size={14} style={{ display: 'inline', verticalAlign: '-2px' }} /> SHOW CONTROL DECK
+            <Settings2 size={13} style={{ display: 'inline', verticalAlign: '-2px', marginRight: 6 }} />
+            PROJECTION BOOTH SETTINGS
           </div>
 
           {/* Mode Picker */}
           <div className="setting-block">
-            <div className="setting-label">GAME MODE</div>
+            <div className="setting-label">FEATURE MODE</div>
             <div className="mode-mini-grid">
               {MODE_CATALOG.map((m) => {
                 const active = snapshot.settings.mode === m.id;
@@ -169,7 +172,6 @@ export function LobbyView({ snapshot, send, onLeave }: LobbyViewProps) {
                     type="button"
                     disabled={!isHost}
                     className={`mode-pill ${active ? 'is-selected' : ''}`}
-                    style={{ '--mode-color': m.color } as React.CSSProperties}
                     onClick={() => {
                       soundEngine.playClick();
                       send({ type: 'update-settings', settings: { mode: m.id } });
@@ -188,7 +190,7 @@ export function LobbyView({ snapshot, send, onLeave }: LobbyViewProps) {
 
           {/* Theme Pack Picker */}
           <div className="setting-block">
-            <div className="setting-label">COMEDY PACK</div>
+            <div className="setting-label">SCRIPT PACK</div>
             <div className="pack-grid">
               {PACK_CATALOG.map((pack) => {
                 const active = snapshot.settings.packId === pack.id;
@@ -214,7 +216,7 @@ export function LobbyView({ snapshot, send, onLeave }: LobbyViewProps) {
           {/* Rounds & Toggles */}
           <div className="setting-row-inline">
             <div className="setting-block">
-              <div className="setting-label">ROUNDS</div>
+              <div className="setting-label">SCENES</div>
               <div className="seg-group">
                 {[3, 5, 7].map((n) => (
                   <button
@@ -234,7 +236,7 @@ export function LobbyView({ snapshot, send, onLeave }: LobbyViewProps) {
             </div>
 
             <div className="setting-block">
-              <div className="setting-label">STUDIO OPTIONS</div>
+              <div className="setting-label">THEATER OPTIONS</div>
               <div className="toggle-row">
                 <button
                   type="button"
@@ -248,7 +250,7 @@ export function LobbyView({ snapshot, send, onLeave }: LobbyViewProps) {
                     });
                   }}
                 >
-                  <Volume2 size={15} />
+                  <Volume2 size={14} />
                   <span>AI Host Voice</span>
                 </button>
                 <button
@@ -263,8 +265,8 @@ export function LobbyView({ snapshot, send, onLeave }: LobbyViewProps) {
                     });
                   }}
                 >
-                  <Tv size={15} />
-                  <span>TV Screen Host</span>
+                  <Tv size={14} />
+                  <span>TV Big Screen</span>
                 </button>
               </div>
             </div>
@@ -276,7 +278,7 @@ export function LobbyView({ snapshot, send, onLeave }: LobbyViewProps) {
               <>
                 <button
                   type="button"
-                  className="btn btn-pink btn-xl"
+                  className="btn btn-crimson btn-xl"
                   data-testid="start-game-btn"
                   onClick={() => {
                     soundEngine.unlock();
@@ -284,24 +286,24 @@ export function LobbyView({ snapshot, send, onLeave }: LobbyViewProps) {
                     send({ type: 'start-game' });
                   }}
                 >
-                  <Play size={22} fill="currentColor" />
+                  <Play size={20} fill="currentColor" />
                   <span>START THE SHOW!</span>
                 </button>
                 <div className="launch-hint">
                   {activePlayerCount < 2
-                    ? 'Tip: Solo? Starting now automatically adds an AI Comedy Bot!'
-                    : `${activePlayerCount} contestants ready to clash across ${snapshot.settings.totalRounds} rounds!`}
+                    ? 'Playing solo? Starting automatically casts an AI opponent.'
+                    : `${activePlayerCount} contestants ready for ${snapshot.settings.totalRounds} scenes.`}
                 </div>
               </>
             ) : (
               <div className="waiting-host-box">
                 <div className="pulse-dot" />
-                <span>Waiting for the Show Host to press Start...</span>
+                <span>Waiting for the Director to start the show...</span>
               </div>
             )}
 
             <button type="button" className="btn-link-leave" onClick={onLeave}>
-              ← Leave Studio
+              ← Leave Theater
             </button>
           </div>
         </div>

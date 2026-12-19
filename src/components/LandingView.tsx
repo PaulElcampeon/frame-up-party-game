@@ -1,4 +1,4 @@
-import { Sparkles, Tv, Users, Zap, ArrowRight, Bot } from 'lucide-react';
+import { ArrowRight, Bot, Clapperboard, Film, Ticket, Tv, Users } from 'lucide-react';
 import { useState } from 'react';
 import { AVATARS } from '../../shared/avatars';
 import { MODE_CATALOG } from '../../shared/catalog';
@@ -33,6 +33,7 @@ export function LandingView({
   onJoinRoom,
   busy,
 }: LandingViewProps) {
+  const [tab, setTab] = useState<'host' | 'join'>(initialRoomCode ? 'join' : 'host');
   const [joinCode, setJoinCode] = useState(initialRoomCode);
   const [selectedMode, setSelectedMode] = useState<GameMode>('party-mix');
 
@@ -47,44 +48,71 @@ export function LandingView({
 
   return (
     <div className="landing-shell">
-      {/* Studio Hero Header */}
+      {/* Cinema Marquee Hero */}
       <header className="hero-header">
-        <div className="hero-pill">
-          <Sparkles size={15} />
-          <span>FREE BROWSER &amp; PHONE PARTY GAME • LIVE CLOUDFLARE AI</span>
+        <div className="marquee-badge">
+          <Film size={13} />
+          <span>NOW SHOWING • FREE BROWSER &amp; PHONE PARTY GAME</span>
         </div>
         <h1 className="hero-title">
           <span className="title-frame">FRAME</span>{' '}
           <span className="title-up">UP!</span>
         </h1>
         <p className="hero-subtitle">
-          Fool your friends with ridiculous fake headlines, paint <strong>LIVE AI masterpieces</strong> on your phone in 3 seconds, and roast wild scenes — zero downloads!
+          Movie-night bluffing, <strong>live AI art duels</strong>, and ruthless caption battles — grab your phones, zero downloads.
         </p>
       </header>
 
-      {/* Main Play Console */}
+      {/* Balanced Two-Column Premiere Deck (Fits cleanly above the fold on 1280x800!) */}
       <section className="landing-grid">
-        {/* Left: Player Card + Actions */}
-        <div className="studio-panel hero-console">
-          <div className="section-eyebrow">1. PICK YOUR STUDIO PERSONA</div>
+        {/* Left: Cast Card + Host / Join Switcher */}
+        <div className="cinema-panel hero-console">
+          <div className="tab-strip" role="tablist" aria-label="Host or join screening">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={tab === 'host'}
+              className={`tab-btn ${tab === 'host' ? 'is-active' : ''}`}
+              onClick={() => {
+                soundEngine.playClick();
+                setTab('host');
+              }}
+            >
+              <Clapperboard size={15} />
+              <span>Host a Screening</span>
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={tab === 'join'}
+              className={`tab-btn ${tab === 'join' ? 'is-active' : ''}`}
+              onClick={() => {
+                soundEngine.playClick();
+                setTab('join');
+              }}
+            >
+              <Ticket size={15} />
+              <span>{initialRoomCode ? `Join ${initialRoomCode}` : 'Join with Code'}</span>
+            </button>
+          </div>
 
-          <div className="name-row">
-            <label htmlFor="player-name-input" className="sr-only">
-              Your Nickname
+          <div className="field-row">
+            <label htmlFor="player-name-input" className="section-eyebrow">
+              STAGE NAME &amp; CAST AVATAR
             </label>
             <input
               id="player-name-input"
-              className="studio-input"
+              className="cinema-input"
               type="text"
               maxLength={18}
               value={playerName}
               onChange={(e) => onChangeName(e.target.value)}
-              placeholder="Enter your nickname..."
+              placeholder="Enter your stage name..."
               autoComplete="nickname"
             />
           </div>
 
-          <div className="avatar-picker" role="radiogroup" aria-label="Choose mascot avatar">
+          <div className="avatar-picker" role="radiogroup" aria-label="Choose cast avatar">
             {AVATARS.map((av) => {
               const active = av.id === avatarId;
               return (
@@ -107,86 +135,87 @@ export function LandingView({
             })}
           </div>
 
-          {/* Join Room Invite Box (highlighted first if coming from a ?room= link!) */}
-          <form className={`join-box ${initialRoomCode ? 'is-invited' : ''}`} onSubmit={handleJoinSubmit}>
-            <div className="join-box-label">
-              {initialRoomCode ? `🎟️ INVITED TO ROOM ${initialRoomCode}!` : 'HAVE A 4-LETTER ROOM CODE?'}
-            </div>
-            <div className="join-row">
-              <input
-                className="code-input"
-                type="text"
-                maxLength={6}
-                value={joinCode}
-                onChange={(e) => setJoinCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''))}
-                placeholder="ABCD"
-                aria-label="Room Code"
-              />
-              <button
-                type="submit"
-                className="btn btn-cyan"
-                disabled={busy || joinCode.trim().length < 3}
-              >
-                <span>JOIN</span>
-                <ArrowRight size={18} />
-              </button>
-            </div>
-          </form>
-
-          <div className="divider-label"><span>OR START A NEW SHOW</span></div>
-
-          <div className="cta-stack">
-            <button
-              type="button"
-              className="btn btn-pink btn-xl"
-              disabled={busy}
-              onClick={() => {
-                soundEngine.unlock();
-                soundEngine.playRoundIntro();
-                void onCreateRoom({ mode: selectedMode, quickSolo: false });
-              }}
-            >
-              <Users size={21} />
-              <span>{busy ? 'OPENING STUDIO...' : 'CREATE PARTY ROOM'}</span>
-            </button>
-
-            <div className="cta-subrow">
+          {tab === 'join' ? (
+            <form className="join-ticket" onSubmit={handleJoinSubmit}>
+              <div className="join-ticket-label">
+                {initialRoomCode
+                  ? `ADMIT ONE • INVITED TO ROOM ${initialRoomCode}`
+                  : 'ADMIT ONE • ENTER 4-LETTER ROOM CODE'}
+              </div>
+              <div className="join-row">
+                <input
+                  className="code-input"
+                  type="text"
+                  maxLength={6}
+                  value={joinCode}
+                  onChange={(e) => setJoinCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''))}
+                  placeholder="ABCD"
+                  aria-label="Room Code"
+                />
+                <button
+                  type="submit"
+                  className="btn btn-crimson"
+                  disabled={busy || joinCode.trim().length < 3}
+                >
+                  <span>ENTER</span>
+                  <ArrowRight size={17} />
+                </button>
+              </div>
+            </form>
+          ) : (
+            <div className="cta-stack">
               <button
                 type="button"
-                className="btn btn-gold"
+                className="btn btn-crimson btn-xl"
                 disabled={busy}
                 onClick={() => {
                   soundEngine.unlock();
                   soundEngine.playRoundIntro();
-                  void onCreateRoom({ mode: selectedMode, quickSolo: true });
+                  void onCreateRoom({ mode: selectedMode, quickSolo: false });
                 }}
               >
-                <Bot size={18} />
-                <span>QUICK SOLO VS AI BOTS</span>
+                <Users size={19} />
+                <span>{busy ? 'OPENING THEATER...' : 'CREATE PARTY ROOM'}</span>
               </button>
 
-              <button
-                type="button"
-                className="btn btn-ghost"
-                disabled={busy}
-                onClick={() => {
-                  soundEngine.unlock();
-                  soundEngine.playClick();
-                  void onCreateRoom({ mode: selectedMode, hostScreen: true });
-                }}
-                title="Put this laptop or TV on the big screen while friends join on phones"
-              >
-                <Tv size={18} />
-                <span>TV BIG SCREEN</span>
-              </button>
+              <div className="cta-subrow">
+                <button
+                  type="button"
+                  className="btn btn-velvet"
+                  disabled={busy}
+                  onClick={() => {
+                    soundEngine.unlock();
+                    soundEngine.playRoundIntro();
+                    void onCreateRoom({ mode: selectedMode, quickSolo: true });
+                  }}
+                >
+                  <Bot size={16} />
+                  <span>Quick Solo vs Bots</span>
+                </button>
+
+                <button
+                  type="button"
+                  className="btn btn-velvet"
+                  disabled={busy}
+                  onClick={() => {
+                    soundEngine.unlock();
+                    soundEngine.playClick();
+                    void onCreateRoom({ mode: selectedMode, hostScreen: true });
+                  }}
+                  title="Put this laptop or TV on the big screen while friends join on phones"
+                >
+                  <Tv size={16} />
+                  <span>TV Big Screen</span>
+                </button>
+              </div>
             </div>
-          </div>
+          )}
         </div>
 
-        {/* Right: Mode Selector + Visual Scene Showcase */}
+        {/* Right: Feature Presentation Mode Selector + Now Showing Reel */}
         <div className="landing-right">
-          <div className="studio-panel">
-            <div className="section-eyebrow">2. CHOOSE YOUR CHAOS MODE</div>
+          <div className="cinema-panel">
+            <div className="section-eyebrow">FEATURE PRESENTATION</div>
             <div className="mode-grid">
               {MODE_CATALOG.map((m) => {
                 const active = selectedMode === m.id;
@@ -195,7 +224,6 @@ export function LandingView({
                     key={m.id}
                     type="button"
                     className={`mode-card ${active ? 'is-selected' : ''}`}
-                    style={{ '--mode-color': m.color } as React.CSSProperties}
                     onClick={() => {
                       soundEngine.unlock();
                       soundEngine.playClick();
@@ -214,18 +242,16 @@ export function LandingView({
             </div>
           </div>
 
-          <div className="studio-panel showcase-panel">
-            <div className="section-eyebrow">
-              <Zap size={14} style={{ display: 'inline', verticalAlign: '-2px' }} /> LIVE AI-ILLUSTRATED SCENES
-            </div>
+          <div className="cinema-panel showcase-panel">
+            <div className="section-eyebrow">NOW SHOWING • LIVE AI STILLS</div>
             <div className="showcase-strip">
               {SHOWCASE_CARDS.map((card) => (
                 <div key={card.id} className="showcase-item">
                   <div className="showcase-thumb-wrap">
                     <img
-                      src={`/api/art/card/${card.id}`}
+                      src={`/api/art/card/${card.id}?v=2`}
                       alt={card.caption}
-                      loading="lazy"
+                      loading="eager"
                       className="showcase-thumb"
                     />
                     <span className="showcase-chip">{card.label}</span>
@@ -238,17 +264,17 @@ export function LandingView({
         </div>
       </section>
 
-      {/* Clean SEO Footer Links */}
+      {/* Subtle Cinema Credits Footer */}
       <footer className="landing-footer">
         <div className="footer-links">
           <a href="/how-to-play">How to Play</a>
-          <span>•</span>
+          <span>·</span>
           <a href="/modes">Game Modes</a>
-          <span>•</span>
+          <span>·</span>
           <a href="/packs">Comedy Packs</a>
         </div>
         <div className="footer-note">
-          2–10 Players (or Solo vs AI Bots) • Powered by Cloudflare Durable Objects &amp; Workers AI
+          2–10 Players or Solo vs AI Bots · Powered by Cloudflare Durable Objects &amp; Workers AI
         </div>
       </footer>
     </div>
