@@ -1,6 +1,6 @@
 # 🎬 FRAME UP! — Visual AI Multiplayer Party Game
 
-**FRAME UP!** is a fast, funny, browser-and-mobile multiplayer party game built on **Cloudflare Workers**, **Cloudflare Durable Objects**, **Cloudflare R2**, and **Cloudflare Workers AI** (`@cf/black-forest-labs/flux-1-schnell`, `@cf/deepgram/aura-2-en`, and `@cf/meta/llama-3.1-8b-instruct-fast`).
+**FRAME UP!** is a fast, funny, movie-night browser-and-mobile multiplayer party game built on **Cloudflare Workers**, **Cloudflare Durable Objects**, **Cloudflare R2**, and **Cloudflare Workers AI** (`@cf/black-forest-labs/flux-1-schnell` and `@cf/deepgram/aura-2-en`).
 
 🌐 **Live Game:** [https://frame-up.paulthedev007.workers.dev](https://frame-up.paulthedev007.workers.dev)
 📖 **Local Interactive Docs:** Open [`docs/index.html`](./docs/index.html) in any browser.
@@ -19,7 +19,7 @@
 - **Phone + Desktop / TV Native**: Instant 4-letter room code, scannable QR code, one-tap shareable invite link (`/?room=ABCD`), optional **TV Big Screen Host** mode, and seamless mobile reconnect.
 - **Play Solo or with 2–10 Friends**: Play solo anytime against **100% free Computer (CPU) opponents** (`CPU Quacks`, `CPU Bandit`, `CPU Mochi`, `CPU Biscuit`, `CPU Diva`, `CPU Ribbitz`) backed by curated comedy banks and pre-warmed global prompt-hash R2 artwork (`$0.00/game` forever!).
 - **Dual-Layer Studio Audio**: Charismatic TV-show host voiceovers generated with Cloudflare Workers AI (`@cf/deepgram/aura-2-en`) cached in R2 + zero-latency Web Audio API sound effects.
-- **Full SEO & Social Sharing**: Open Graph & Twitter Cards, dynamic per-room OG meta tags, JSON-LD `VideoGame` & `FAQPage` schemas, `/robots.txt`, `/sitemap.xml`, and dedicated SSR pages (`/how-to-play`, `/modes`, `/packs`).
+- **Full Production SEO & Social Graph**: True `1200×630` `/og-image.jpg`, PNG PWA/SERP icons, dynamic per-room OG meta tags with `noindex` protection, rich `@graph` JSON-LD (`WebSite`, `VideoGame`, `WebApplication`, `HowTo`, `FAQPage`, `ItemList`, `BreadcrumbList`), image-extended `/sitemap.xml`, `/robots.txt`, `/llms.txt`, and 12 indexable SSR pages (`/`, `/how-to-play`, `/modes`, `/modes/*`, `/packs`, `/packs/*`, `/faq`).
 
 ---
 
