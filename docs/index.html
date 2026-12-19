@@ -413,13 +413,14 @@ POST /api/media/warm            -> Idempotent on-demand warmer for R2 cache</pre
       </section>
 
       <section id="seo">
-        <h2>🔎 SEO &amp; Social Graph Checklist</h2>
+        <h2>🔎 SEO, Rich Schemas &amp; Social Graph Checklist</h2>
         <ul class="checklist">
-          <li>Semantic HTML5 + custom <code>&lt;title&gt;</code>, <code>meta description</code>, <code>canonical</code>, <code>theme-color</code>, SVG favicon, and PWA <code>manifest.webmanifest</code>.</li>
-          <li>Full Open Graph (<code>og:title</code>, <code>og:description</code>, <code>og:image</code>, <code>og:url</code>) &amp; Twitter <code>summary_large_image</code> card backed by Flux-generated key art at <code>/api/art/og</code>.</li>
-          <li>Dynamic room invite meta injection: sharing <code>/?room=ABCD</code> renders custom invite title &amp; description for WhatsApp, iMessage, Discord, and X previews!</li>
-          <li>Structured JSON-LD: <code>VideoGame</code> schema on <code>/</code> and <code>FAQPage</code> schema on <code>/how-to-play</code>.</li>
-          <li>Server-rendered indexable SEO landing routes: <code>/robots.txt</code>, <code>/sitemap.xml</code>, <code>/how-to-play</code>, <code>/modes</code>, and <code>/packs</code>.</li>
+          <li><strong>Icons &amp; Social Banner:</strong> True <code>1200×630</code> static <code>/og-image.jpg</code>, SVG favicon, <code>192×192</code> &amp; <code>512×512</code> PNG PWA/SERP icons, and <code>180×180</code> Apple Touch icon.</li>
+          <li><strong>Full Meta &amp; Social Graph:</strong> <code>og:locale</code>, <code>og:image:type</code>, <code>og:image:width/height</code>, <code>og:image:alt</code>, Twitter <code>summary_large_image</code>, and <code>max-image-preview:large</code> robots directives.</li>
+          <li><strong>Noindex Room Invite Protection:</strong> Ephemeral room links (<code>/?room=ABCD</code>) keep custom Open Graph invite cards for WhatsApp/iMessage/Discord while serving <code>noindex, nofollow</code> + canonical <code>/</code> to prevent duplicate-content SEO dilution.</li>
+          <li><strong>Rich JSON-LD Schema Graph:</strong> <code>WebSite</code>, <code>VideoGame</code> + <code>WebApplication</code> on <code>/</code>, <code>HowTo</code> on <code>/how-to-play</code>, <code>FAQPage</code> on <code>/faq</code>, <code>ItemList</code> on <code>/modes</code> &amp; <code>/packs</code>, and <code>BreadcrumbList</code> on every subpage.</li>
+          <li><strong>12 Indexable SSR Landing Pages:</strong> <code>/</code> (with semantic <code>&lt;noscript&gt;</code> fallback), <code>/how-to-play</code>, <code>/modes</code>, <code>/modes/bluff-shot</code>, <code>/modes/prompt-panic</code>, <code>/modes/caption-chaos</code>, <code>/packs</code>, all 4 pack preview pages (<code>/packs/*</code>), and <code>/faq</code>.</li>
+          <li><strong>Crawl &amp; AI-Search Discovery:</strong> Image-extended <code>/sitemap.xml</code> (<code>xmlns:image</code>), <code>/robots.txt</code>, <code>/llms.txt</code>, and <code>Link: rel="canonical"</code> + security headers.</li>
         </ul>
       </section>
 
@@ -440,6 +441,14 @@ POST /api/media/warm            -> Idempotent on-demand warmer for R2 cache</pre
       <section id="changelog">
         <h2>📋 Changelog &amp; Roadmap</h2>
         <div class="card">
+          <h3>v1.3.0 — Complete Production SEO Suite</h3>
+          <ul class="checklist">
+            <li>Generated true <code>1200×630</code> static <code>/og-image.jpg</code>, <code>/apple-touch-icon.png</code>, <code>/icon-192.png</code>, and <code>/icon-512.png</code> for Google SERP, iOS, Android PWA, and social cards.</li>
+            <li>Built 12 indexable SSR pages including dedicated mode guides (<code>/modes/bluff-shot</code>, <code>/modes/prompt-panic</code>, <code>/modes/caption-chaos</code>), 4 illustrated pack previews (<code>/packs/*</code>), and 8-question <code>/faq</code>.</li>
+            <li>Added rich JSON-LD schemas (<code>WebSite</code>, <code>VideoGame</code>, <code>WebApplication</code>, <code>HowTo</code>, <code>FAQPage</code>, <code>ItemList</code>, <code>BreadcrumbList</code>), image-extended <code>/sitemap.xml</code>, <code>/llms.txt</code>, <code>&lt;noscript&gt;</code> fallback, and <code>noindex</code> protection on ephemeral <code>/?room=</code> invite links.</li>
+          </ul>
+        </div>
+        <div class="card" style="margin-top:14px;">
           <h3>v1.2.0 — 100% Free Computer (CPU) Opponents &amp; Global R2 Prompt Cache</h3>
           <ul class="checklist">
             <li>Converted solo opponents to <strong>$0.00 Computer (CPU) Players</strong> (<code>CPU Quacks</code>, <code>CPU Bandit</code>, <code>CPU Mochi</code>, <code>CPU Biscuit</code>, <code>CPU Diva</code>, <code>CPU Ribbitz</code>) powered by curated comedy banks with realistic Bluff Shot voting behavior.</li>

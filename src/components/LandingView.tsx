@@ -272,6 +272,8 @@ export function LandingView({
           <a href="/modes">Game Modes</a>
           <span>·</span>
           <a href="/packs">Comedy Packs</a>
+          <span>·</span>
+          <a href="/faq">FAQ</a>
         </div>
         <div className="footer-note">
           2–10 Players or Solo vs Computer · Free in Any Browser · No Download

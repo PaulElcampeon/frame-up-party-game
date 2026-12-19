@@ -5,64 +5,122 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>FRAME UP! — Free Browser &amp; Mobile Movie-Night Party Game</title>
     <meta name="description" content="Play FRAME UP! free in any browser or phone — no download needed. Fool friends in Bluff Shot, paint live custom art in Prompt Panic, and win Caption Chaos!" />
-    <meta name="keywords" content="browser party game, multiplayer phone game, jackbox alternative, free online party game, AI art party game, fibbage browser game, movie night party game, cloudflare workers game" />
-    <meta name="robots" content="index, follow" />
+    <meta name="keywords" content="free browser party game, multiplayer phone party game, jackbox alternative free, online fibbage game, caption party game, ai art party game, movie night game, zoom party game, no download multiplayer game" />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+    <meta name="author" content="FRAME UP!" />
+    <meta name="application-name" content="FRAME UP!" />
     <meta name="theme-color" content="#0d0a0e" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="FRAME UP!" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+
     <link rel="canonical" href="https://frame-up.paulthedev007.workers.dev/" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
 
     <!-- Open Graph -->
     <meta property="og:type" content="website" />
+    <meta property="og:locale" content="en_US" />
     <meta property="og:site_name" content="FRAME UP!" />
-    <meta property="og:title" content="FRAME UP! — Free Visual AI Multiplayer Party Game" />
-    <meta property="og:description" content="Grab your phones! Fool your friends with fake headlines, paint live AI art in seconds, and drop hilarious captions. Free in any browser." />
+    <meta property="og:title" content="FRAME UP! — Free Browser &amp; Mobile Movie-Night Party Game" />
+    <meta property="og:description" content="Grab your phones! Fool friends with fake headlines, paint live custom art duels in seconds, and win hilarious caption battles — free in any browser." />
     <meta property="og:url" content="https://frame-up.paulthedev007.workers.dev/" />
-    <meta property="og:image" content="https://frame-up.paulthedev007.workers.dev/api/art/og" />
+    <meta property="og:image" content="https://frame-up.paulthedev007.workers.dev/og-image.jpg" />
+    <meta property="og:image:secure_url" content="https://frame-up.paulthedev007.workers.dev/og-image.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="FRAME UP! party game cast mascots cheering around a glowing golden cinema frame" />
 
     <!-- Twitter / X -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="FRAME UP! — Free Visual AI Multiplayer Party Game" />
-    <meta name="twitter:description" content="No download needed. Join by 4-letter room code or QR on any phone. Bluff Shot, Live AI Prompt Panic &amp; Caption Chaos!" />
-    <meta name="twitter:image" content="https://frame-up.paulthedev007.workers.dev/api/art/og" />
+    <meta name="twitter:title" content="FRAME UP! — Free Browser &amp; Mobile Movie-Night Party Game" />
+    <meta name="twitter:description" content="No download needed. Join by 4-letter room code or QR on any phone. Bluff Shot, Prompt Panic &amp; Caption Chaos!" />
+    <meta name="twitter:image" content="https://frame-up.paulthedev007.workers.dev/og-image.jpg" />
+    <meta name="twitter:image:alt" content="FRAME UP! multiplayer browser and phone party game key art" />
 
     <!-- Cinema Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700&family=Outfit:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
 
-    <!-- JSON-LD Structured Data -->
+    <!-- Rich JSON-LD Schema Graph (WebSite + VideoGame + WebApplication) -->
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
-        "@type": "VideoGame",
-        "name": "FRAME UP!",
-        "alternateName": "Frame Up Party Game",
-        "url": "https://frame-up.paulthedev007.workers.dev/",
-        "image": "https://frame-up.paulthedev007.workers.dev/api/art/og",
-        "description": "Free multiplayer browser and mobile party game featuring visual bluffing (Bluff Shot), live Cloudflare AI image duels (Prompt Panic), and meme caption battles (Caption Chaos).",
-        "genre": ["Party Game", "Trivia", "Comedy", "Multiplayer"],
-        "playMode": ["MultiPlayer", "SinglePlayer"],
-        "numberOfPlayers": {
-          "@type": "QuantitativeValue",
-          "minValue": 1,
-          "maxValue": 10
-        },
-        "gamePlatform": ["Web Browser", "iOS Browser", "Android Browser", "Desktop"],
-        "applicationCategory": "Game",
-        "operatingSystem": "Any",
-        "offers": {
-          "@type": "Offer",
-          "price": "0",
-          "priceCurrency": "USD"
-        }
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "@id": "https://frame-up.paulthedev007.workers.dev/#website",
+            "url": "https://frame-up.paulthedev007.workers.dev/",
+            "name": "FRAME UP!",
+            "description": "Free multiplayer browser and mobile movie-night party game — no download required.",
+            "inLanguage": "en-US"
+          },
+          {
+            "@type": ["VideoGame", "WebApplication"],
+            "@id": "https://frame-up.paulthedev007.workers.dev/#game",
+            "name": "FRAME UP!",
+            "alternateName": ["Frame Up Party Game", "Frame Up Browser Party Game"],
+            "url": "https://frame-up.paulthedev007.workers.dev/",
+            "image": "https://frame-up.paulthedev007.workers.dev/og-image.jpg",
+            "screenshot": "https://frame-up.paulthedev007.workers.dev/og-image.jpg",
+            "description": "Free multiplayer browser and mobile party game featuring visual bluffing (Bluff Shot), live custom art duels (Prompt Panic), and meme caption battles (Caption Chaos). Play with 2 to 10 friends via QR code or solo vs Computer.",
+            "genre": ["Party Game", "Trivia", "Comedy", "Multiplayer", "Social Deduction"],
+            "playMode": ["MultiPlayer", "SinglePlayer"],
+            "numberOfPlayers": {
+              "@type": "QuantitativeValue",
+              "minValue": 1,
+              "maxValue": 10
+            },
+            "gamePlatform": ["Web Browser", "iOS Safari", "Android Chrome", "Desktop Browser", "Smart TV"],
+            "applicationCategory": "GameApplication",
+            "operatingSystem": "Any",
+            "browserRequirements": "Requires a modern web browser with JavaScript and WebSocket support",
+            "featureList": [
+              "Instant 4-letter room code and scannable QR join on phones",
+              "Bluff Shot visual trivia bluffing mode",
+              "Prompt Panic live art studio duel mode",
+              "Caption Chaos rapid-fire meme caption battles",
+              "Party Mix rotating all 3 modes",
+              "Solo vs Computer mode for instant single-player play",
+              "TV Big Screen Host mode for living rooms",
+              "Live flying crowd emoji reactions and Awards Podium"
+            ],
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "USD",
+              "availability": "https://schema.org/InStock"
+            }
+          }
+        ]
       }
     </script>
   </head>
   <body>
     <div id="root"></div>
+    <noscript>
+      <main style="max-width:860px;margin:40px auto;padding:24px;color:#fbf5e9;font-family:system-ui,sans-serif;line-height:1.6;">
+        <h1>FRAME UP! — Free Browser &amp; Mobile Movie-Night Party Game</h1>
+        <p>Enable JavaScript to launch the interactive multiplayer party theater. Play free with 2 to 10 friends on phones, tablets, laptops, or TVs — or play solo anytime against Computer opponents.</p>
+        <h2>4 Party Modes</h2>
+        <ul>
+          <li><a href="/modes/bluff-shot" style="color:#eab963;">Bluff Shot</a> — Fool your friends with fake headlines and spot the real absurd story.</li>
+          <li><a href="/modes/prompt-panic" style="color:#eab963;">Prompt Panic</a> — Type wild scene prompts and watch custom artwork get painted live for the gallery vote.</li>
+          <li><a href="/modes/caption-chaos" style="color:#eab963;">Caption Chaos</a> — Drop the funniest meme caption or inner monologue for wild illustrated scenes.</li>
+          <li><a href="/modes" style="color:#eab963;">Party Mix</a> — Shuffles all three modes across every round.</li>
+        </ul>
+        <nav>
+          <a href="/how-to-play" style="color:#eab963;margin-right:16px;">How to Play</a>
+          <a href="/modes" style="color:#eab963;margin-right:16px;">Game Modes</a>
+          <a href="/packs" style="color:#eab963;margin-right:16px;">Comedy Packs</a>
+          <a href="/faq" style="color:#eab963;">FAQ</a>
+        </nav>
+      </main>
+    </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

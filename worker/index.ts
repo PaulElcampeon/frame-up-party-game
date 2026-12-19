@@ -14,8 +14,12 @@ import {
 import { PartyRoom } from './party-room';
 import {
   injectMetaTags,
+  renderFaqHtml,
   renderHowToPlayHtml,
+  renderLlmsTxt,
+  renderModeDetailHtml,
   renderModesHtml,
+  renderPackDetailHtml,
   renderPacksHtml,
   renderRobotsTxt,
   renderSitemapXml,
@@ -50,37 +54,76 @@ function binaryResponse(bytes: Uint8Array, contentType: string): Response {
   });
 }
 
+function seoHtmlResponse(html: string, canonicalUrl: string): Response {
+  return new Response(html, {
+    headers: {
+      'content-type': 'text/html; charset=utf-8',
+      'cache-control': 'public, max-age=1800, stale-while-revalidate=86400',
+      'x-content-type-options': 'nosniff',
+      'referrer-policy': 'strict-origin-when-cross-origin',
+      link: `<${canonicalUrl}>; rel="canonical"`,
+    },
+  });
+}
+
 export default {
   async fetch(request: Request, env: WorkerEnv): Promise<Response> {
     const url = new URL(request.url);
     const { pathname } = url;
     const siteUrl = (env.SITE_URL || `${url.protocol}//${url.host}`).replace(/\/+$/, '');
 
-    // 1. SEO Routes
+    // 1. Complete SEO, Sitemap & AI-Search Discovery Routes
     if (pathname === '/robots.txt') {
       return new Response(renderRobotsTxt(siteUrl), {
-        headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'public, max-age=3600' },
+        headers: {
+          'content-type': 'text/plain; charset=utf-8',
+          'cache-control': 'public, max-age=3600',
+          'x-content-type-options': 'nosniff',
+        },
+      });
+    }
+    if (pathname === '/llms.txt') {
+      return new Response(renderLlmsTxt(siteUrl), {
+        headers: {
+          'content-type': 'text/plain; charset=utf-8',
+          'cache-control': 'public, max-age=3600',
+          'x-content-type-options': 'nosniff',
+        },
       });
     }
     if (pathname === '/sitemap.xml') {
       return new Response(renderSitemapXml(siteUrl), {
-        headers: { 'content-type': 'application/xml; charset=utf-8', 'cache-control': 'public, max-age=3600' },
+        headers: {
+          'content-type': 'application/xml; charset=utf-8',
+          'cache-control': 'public, max-age=3600',
+          'x-content-type-options': 'nosniff',
+        },
       });
     }
     if (pathname === '/how-to-play') {
-      return new Response(renderHowToPlayHtml(siteUrl), {
-        headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=1800' },
-      });
+      return seoHtmlResponse(renderHowToPlayHtml(siteUrl), `${siteUrl}/how-to-play`);
     }
     if (pathname === '/modes') {
-      return new Response(renderModesHtml(siteUrl), {
-        headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=1800' },
-      });
+      return seoHtmlResponse(renderModesHtml(siteUrl), `${siteUrl}/modes`);
+    }
+    if (pathname === '/modes/bluff-shot' || pathname === '/modes/prompt-panic' || pathname === '/modes/caption-chaos') {
+      const slug = pathname.replace('/modes/', '') as 'bluff-shot' | 'prompt-panic' | 'caption-chaos';
+      return seoHtmlResponse(renderModeDetailHtml(siteUrl, slug), `${siteUrl}${pathname}`);
     }
     if (pathname === '/packs') {
-      return new Response(renderPacksHtml(siteUrl), {
-        headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=1800' },
-      });
+      return seoHtmlResponse(renderPacksHtml(siteUrl), `${siteUrl}/packs`);
+    }
+    if (
+      pathname === '/packs/comedy-gold' ||
+      pathname === '/packs/everyday-chaos' ||
+      pathname === '/packs/sci-fi-weird' ||
+      pathname === '/packs/family-fun'
+    ) {
+      const packId = pathname.replace('/packs/', '') as PackId;
+      return seoHtmlResponse(renderPackDetailHtml(siteUrl, packId), `${siteUrl}${pathname}`);
+    }
+    if (pathname === '/faq') {
+      return seoHtmlResponse(renderFaqHtml(siteUrl), `${siteUrl}/faq`);
     }
 
     // 2. Room Management API
@@ -244,8 +287,8 @@ async function maybeInjectRoomMeta(res: Response, url: URL, siteUrl: string): Pr
   const html = await res.text();
 
   const title = roomCode
-    ? `Join Room ${roomCode} in FRAME UP! — Free Visual AI Party Game`
-    : 'FRAME UP! — Free Browser & Mobile AI Multiplayer Party Game';
+    ? `Join Room ${roomCode} in FRAME UP! — Free Movie-Night Party Game`
+    : 'FRAME UP! — Free Browser & Mobile Movie-Night Party Game';
   const description = roomCode
     ? `You’re invited to Party Room ${roomCode}! Bluff your friends, paint live custom art, and drop hilarious captions right from your phone.`
     : 'Play FRAME UP! free in any browser or phone — no download needed. Fool friends in Bluff Shot, paint live art masterpieces in Prompt Panic, and win Caption Chaos!';
@@ -253,11 +296,18 @@ async function maybeInjectRoomMeta(res: Response, url: URL, siteUrl: string): Pr
   const updated = injectMetaTags(html, {
     title,
     description,
-    url: roomCode ? `${siteUrl}/?room=${roomCode}` : `${siteUrl}/`,
-    image: `${siteUrl}/api/art/og`,
+    url: `${siteUrl}/`,
+    image: `${siteUrl}/og-image.jpg`,
+    // Prevent ephemeral room invite links (?room=ABCD) from causing duplicate-URL indexing while keeping rich social cards!
+    robots: roomCode
+      ? 'noindex, nofollow'
+      : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1',
   });
 
   const headers = new Headers(res.headers);
   headers.delete('content-length');
+  headers.set('x-content-type-options', 'nosniff');
+  headers.set('referrer-policy', 'strict-origin-when-cross-origin');
+  headers.set('link', `<${siteUrl}/>; rel="canonical"`);
   return new Response(updated, { status: res.status, headers });
 }
