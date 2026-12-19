@@ -1,4 +1,4 @@
-import { ArrowRight, Bot, Clapperboard, Film, Ticket, Tv, Users } from 'lucide-react';
+import { ArrowRight, Clapperboard, Cpu, Film, Ticket, Tv, Users } from 'lucide-react';
 import { useState } from 'react';
 import { AVATARS } from '../../shared/avatars';
 import { MODE_CATALOG } from '../../shared/catalog';
@@ -59,7 +59,7 @@ export function LandingView({
           <span className="title-up">UP!</span>
         </h1>
         <p className="hero-subtitle">
-          Movie-night bluffing, <strong>live AI art duels</strong>, and ruthless caption battles — grab your phones, zero downloads.
+          Movie-night bluffing, <strong>live custom art duels</strong>, and ruthless caption battles — grab your phones, zero downloads.
         </p>
       </header>
 
@@ -189,8 +189,8 @@ export function LandingView({
                     void onCreateRoom({ mode: selectedMode, quickSolo: true });
                   }}
                 >
-                  <Bot size={16} />
-                  <span>Quick Solo vs Bots</span>
+                  <Cpu size={16} />
+                  <span>Quick Solo vs Computer</span>
                 </button>
 
                 <button
@@ -243,7 +243,7 @@ export function LandingView({
           </div>
 
           <div className="cinema-panel showcase-panel">
-            <div className="section-eyebrow">NOW SHOWING • LIVE AI STILLS</div>
+            <div className="section-eyebrow">NOW SHOWING • FEATURED SCENES</div>
             <div className="showcase-strip">
               {SHOWCASE_CARDS.map((card) => (
                 <div key={card.id} className="showcase-item">
@@ -274,7 +274,7 @@ export function LandingView({
           <a href="/packs">Comedy Packs</a>
         </div>
         <div className="footer-note">
-          2–10 Players or Solo vs AI Bots · Powered by Cloudflare Durable Objects &amp; Workers AI
+          2–10 Players or Solo vs Computer · Free in Any Browser · No Download
         </div>
       </footer>
     </div>

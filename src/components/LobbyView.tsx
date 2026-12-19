@@ -1,4 +1,4 @@
-import { Bot, Check, Copy, Play, Settings2, Share2, Tv, Volume2, X } from 'lucide-react';
+import { Check, Copy, Cpu, Play, Settings2, Share2, Tv, Volume2, X } from 'lucide-react';
 import { useState } from 'react';
 import { MODE_CATALOG, PACK_CATALOG } from '../../shared/catalog';
 import type { ClientMessage, RoomSnapshot } from '../../shared/types';
@@ -96,8 +96,8 @@ export function LobbyView({ snapshot, send, onLeave }: LobbyViewProps) {
                     send({ type: 'add-bot' });
                   }}
                 >
-                  <Bot size={14} />
-                  <span>Add AI Bot</span>
+                  <Cpu size={14} />
+                  <span>Add Computer</span>
                 </button>
               )}
             </div>
@@ -118,7 +118,7 @@ export function LobbyView({ snapshot, send, onLeave }: LobbyViewProps) {
                       </div>
                       <div className="player-chip-sub">
                         {p.isBot
-                          ? 'AI Cast Member'
+                          ? 'Computer Player'
                           : isTvSpectator
                             ? 'Big Screen Host'
                             : p.isHost
@@ -251,7 +251,7 @@ export function LobbyView({ snapshot, send, onLeave }: LobbyViewProps) {
                   }}
                 >
                   <Volume2 size={14} />
-                  <span>AI Host Voice</span>
+                  <span>Host Voice</span>
                 </button>
                 <button
                   type="button"
@@ -291,7 +291,7 @@ export function LobbyView({ snapshot, send, onLeave }: LobbyViewProps) {
                 </button>
                 <div className="launch-hint">
                   {activePlayerCount < 2
-                    ? 'Playing solo? Starting automatically casts an AI opponent.'
+                    ? 'Playing solo? Starting automatically adds a Computer player.'
                     : `${activePlayerCount} contestants ready for ${snapshot.settings.totalRounds} scenes.`}
                 </div>
               </>

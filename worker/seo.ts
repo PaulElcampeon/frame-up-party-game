@@ -136,7 +136,7 @@ function seoLayout(opts: {
     </nav>
     ${opts.bodyHtml}
     <footer>
-      <span>FRAME UP! — Free Browser & Mobile Multiplayer Party Game powered by Cloudflare Workers AI</span>
+      <span>FRAME UP! — Free Browser &amp; Mobile Movie-Night Party Game</span>
       <span><a href="/">Launch Lobby</a> · <a href="/modes">Modes</a> · <a href="/packs">Packs</a></span>
     </footer>
   </div>
@@ -168,7 +168,7 @@ export function renderHowToPlayHtml(siteUrl: string): string {
           name: 'How many people can play FRAME UP!?',
           acceptedAnswer: {
             '@type': 'Answer',
-            text: 'Play with 2 to 10 friends in person or over video call, or play solo anytime by adding AI Comedy Bots right in the lobby.',
+            text: 'Play with 2 to 10 friends in person or over video call, or play solo anytime against free Computer players right in the lobby.',
           },
         },
         {
@@ -176,7 +176,7 @@ export function renderHowToPlayHtml(siteUrl: string): string {
           name: 'How does Prompt Panic live AI art work?',
           acceptedAnswer: {
             '@type': 'Answer',
-            text: 'Every player types a hilarious prompt on their phone, and Cloudflare Workers AI Flux paints every player’s artwork live in seconds for an anonymous gallery vote.',
+            text: 'Every player types a hilarious prompt on their phone, and our live art studio paints every player’s artwork in seconds for an anonymous gallery vote.',
           },
         },
       ],
@@ -185,7 +185,7 @@ export function renderHowToPlayHtml(siteUrl: string): string {
       <h1>How to Play FRAME UP! 🎬</h1>
       <p class="lead">Zero downloads, zero sign-ups, instant laughs. Host on a laptop/TV or play purely on phones in 30 seconds.</p>
       <div class="grid">
-        <div class="card"><div class="badge">STEP 1</div><h3>Create a Room</h3><p>Tap <strong>Create Party Room</strong> to generate a 4-letter room code and scannable QR code. Want to test solo? Tap <strong>Quick Solo Party</strong> to battle hilarious AI Bots immediately.</p></div>
+        <div class="card"><div class="badge">STEP 1</div><h3>Create a Room</h3><p>Tap <strong>Create Party Room</strong> to generate a 4-letter room code and scannable QR code. Want to play solo? Tap <strong>Quick Solo vs Computer</strong> to jump straight in.</p></div>
         <div class="card"><div class="badge">STEP 2</div><h3>Join on Any Phone</h3><p>Friends scan the QR code or enter the 4-letter code on their phones, pick an illustrated vinyl mascot avatar, and choose a nickname.</p></div>
         <div class="card"><div class="badge">STEP 3</div><h3>Bluff, Paint &amp; Caption</h3><p>Submit fake headlines in <strong>Bluff Shot</strong>, paint live AI art in <strong>Prompt Panic</strong>, or drop punchlines in <strong>Caption Chaos</strong> before the timer hits zero.</p></div>
         <div class="card"><div class="badge">STEP 4</div><h3>Vote &amp; Mash Reactions</h3><p>Vote for your favorite entry, award 😂 Best Laugh, fire live flying emojis across every screen, and claim the Golden Frame on the podium!</p></div>
@@ -212,7 +212,7 @@ export function renderModesHtml(siteUrl: string): string {
       'Explore all 4 party modes in FRAME UP!: Party Mix, Bluff Shot visual Fibbage, Prompt Panic live AI art duels, and Caption Chaos meme showdowns.',
     bodyHtml: `
       <h1>4 Chaotic Game Modes ⚡</h1>
-      <p class="lead">Switch modes in the lobby anytime. Powered by Cloudflare Durable Objects for instant multiplayer and Workers AI for live images &amp; announcer audio.</p>
+      <p class="lead">Switch modes in the lobby anytime. Instant multiplayer on phones, tablets, laptops, and TVs with zero downloads.</p>
       <div class="grid">${cards}</div>
       <p style="margin-top:28px;"><a class="cta" href="/">Play Any Mode Free →</a></p>
     `,

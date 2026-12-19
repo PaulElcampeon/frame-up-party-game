@@ -7,6 +7,7 @@ import {
   getOrGenerateAvatarArt,
   getOrGenerateCardArt,
   getOrGenerateOgArt,
+  getOrGeneratePromptArt,
   getOrGenerateVoiceClip,
   type WorkerEnv,
 } from './ai-media';
@@ -146,6 +147,17 @@ export default {
       return buildFallbackSvg('FRAME UP!', 'The Visual AI Multiplayer Party Game');
     }
 
+    const promptArtMatch = pathname.match(/^\/api\/art\/prompt\/([a-f0-9]{16})$/i);
+    if (promptArtMatch) {
+      const hash = promptArtMatch[1].toLowerCase();
+      const obj = await env.MEDIA_BUCKET.get(`art/prompts/${hash}.jpg`);
+      if (obj) {
+        return binaryResponse(new Uint8Array(await obj.arrayBuffer()), 'image/jpeg');
+      }
+      const fallbackTitle = url.searchParams.get('title') || 'Masterpiece Painting';
+      return buildFallbackSvg('FRAME UP!', fallbackTitle);
+    }
+
     const liveArtMatch = pathname.match(/^\/api\/art\/live\/([A-Z0-9]+)\/(\d+)\/([a-z0-9_]+)$/i);
     if (liveArtMatch) {
       const [, room, roundNum, entryId] = liveArtMatch;
@@ -168,17 +180,22 @@ export default {
 
     // 5. Media Inventory & On-Demand Pre-Warming Endpoint (idempotent, R2-cached)
     if (pathname === '/api/media/manifest') {
+      const promptPresets = PROMPT_CARDS.filter((c) => c.mode === 'prompt-panic').flatMap(
+        (c) => c.suggestions
+      );
       return Response.json({
         avatars: AVATARS.map((a) => a.id),
         cards: PROMPT_CARDS.filter((c) => Boolean(c.imagePrompt)).map((c) => c.id),
         voices: VOICE_CLIPS.map((v) => v.key),
+        promptPresets,
       });
     }
 
     if (pathname === '/api/media/warm' && request.method === 'POST') {
       const body = (await request.json().catch(() => ({}))) as {
-        kind?: 'avatar' | 'card' | 'voice' | 'og';
+        kind?: 'avatar' | 'card' | 'voice' | 'og' | 'prompt';
         id?: string;
+        text?: string;
         force?: boolean;
       };
       if (body.kind === 'og') {
@@ -196,6 +213,10 @@ export default {
       if (body.kind === 'voice' && body.id) {
         const r = await getOrGenerateVoiceClip(env, body.id, Boolean(body.force));
         return Response.json({ ok: Boolean(r), id: body.id, status: r?.status || 'failed' });
+      }
+      if (body.kind === 'prompt' && body.text) {
+        const r = await getOrGeneratePromptArt(env, body.text, Boolean(body.force));
+        return Response.json({ ok: Boolean(r), hash: r?.hash, status: r?.status || 'failed' });
       }
       return Response.json({ ok: false, error: 'Invalid warm target' }, { status: 400 });
     }
@@ -226,8 +247,8 @@ async function maybeInjectRoomMeta(res: Response, url: URL, siteUrl: string): Pr
     ? `Join Room ${roomCode} in FRAME UP! — Free Visual AI Party Game`
     : 'FRAME UP! — Free Browser & Mobile AI Multiplayer Party Game';
   const description = roomCode
-    ? `You’re invited to Party Room ${roomCode}! Bluff your friends, paint live Cloudflare AI art, and drop hilarious captions right from your phone.`
-    : 'Play FRAME UP! free in any browser or phone — no download needed. Fool friends in Bluff Shot, paint live AI masterpieces in Prompt Panic, and win Caption Chaos!';
+    ? `You’re invited to Party Room ${roomCode}! Bluff your friends, paint live custom art, and drop hilarious captions right from your phone.`
+    : 'Play FRAME UP! free in any browser or phone — no download needed. Fool friends in Bluff Shot, paint live art masterpieces in Prompt Panic, and win Caption Chaos!';
 
   const updated = injectMetaTags(html, {
     title,

@@ -390,10 +390,10 @@
           <tbody>
             <tr><td>Curated Scene Illustrations</td><td><code>@cf/black-forest-labs/flux-1-schnell</code></td><td><code>art/cards/&lt;cardId&gt;.jpg</code></td><td><code>/api/art/card/:id</code></td></tr>
             <tr><td>3D Vinyl Mascot Avatars</td><td><code>@cf/black-forest-labs/flux-1-schnell</code></td><td><code>art/avatars/&lt;avatarId&gt;.jpg</code></td><td><code>/api/art/avatar/:id</code></td></tr>
-            <tr><td>Live Prompt Panic Artworks</td><td><code>@cf/black-forest-labs/flux-1-schnell</code></td><td><code>live/&lt;ROOM&gt;/r&lt;N&gt;/&lt;entry&gt;.jpg</code></td><td><code>/api/art/live/:room/:round/:id</code></td></tr>
+            <tr><td>Live Prompt Panic Artworks</td><td><code>@cf/black-forest-labs/flux-1-schnell</code></td><td><code>art/prompts/&lt;sha256-16&gt;.jpg</code></td><td><code>/api/art/prompt/:hash</code></td></tr>
             <tr><td>OG Social Key Art</td><td><code>@cf/black-forest-labs/flux-1-schnell</code></td><td><code>art/og/frame-up-og.jpg</code></td><td><code>/api/art/og</code></td></tr>
             <tr><td>Game-Show Host Voiceovers</td><td><code>@cf/deepgram/aura-2-en</code></td><td><code>voice/&lt;key&gt;.mp3</code></td><td><code>/api/voice/:key</code></td></tr>
-            <tr><td>AI Bot Comedy Writing</td><td><code>@cf/meta/llama-3.1-8b-instruct-fast</code></td><td>Dynamic (3.2s timeout + curated fallback)</td><td>Internal inside <code>PartyRoom</code></td></tr>
+            <tr><td>Computer (CPU) Opponents</td><td>Curated Comedy Deck (Zero AI Cost)</td><td>Pre-warmed R2 Prompt Cache (48 presets)</td><td><code>$0.00 / game</code></td></tr>
           </tbody>
         </table>
       </section>
@@ -440,6 +440,15 @@ POST /api/media/warm            -> Idempotent on-demand warmer for R2 cache</pre
       <section id="changelog">
         <h2>📋 Changelog &amp; Roadmap</h2>
         <div class="card">
+          <h3>v1.2.0 — 100% Free Computer (CPU) Opponents &amp; Global R2 Prompt Cache</h3>
+          <ul class="checklist">
+            <li>Converted solo opponents to <strong>$0.00 Computer (CPU) Players</strong> (<code>CPU Quacks</code>, <code>CPU Bandit</code>, <code>CPU Mochi</code>, <code>CPU Biscuit</code>, <code>CPU Diva</code>, <code>CPU Ribbitz</code>) powered by curated comedy banks with realistic Bluff Shot voting behavior.</li>
+            <li>Implemented global SHA-256 prompt-hash R2 caching (<code>art/prompts/&lt;hash&gt;.jpg</code>) and pre-warmed all 48 Prompt Panic Computer presets so Solo vs Computer costs <strong>$0.00 forever</strong> across all 4 modes.</li>
+            <li>Cleaned all player-facing UI copy (removed internal cloud/bot tech jargon from footer, modes, lobby, and announcer voice).</li>
+            <li>Added <code>Enter</code>-to-submit keyboard shortcut, live personal score pill (<code>★ PTS</code>) in the stage ribbon, and full-width spanning for odd 5th cards in Reveal &amp; Vote grids.</li>
+          </ul>
+        </div>
+        <div class="card" style="margin-top:14px;">
           <h3>v1.1.0 — Movie Night Cinema Premiere Overhaul &amp; Bug Hunt</h3>
           <ul class="checklist">
             <li>Redesigned entire UI into a restrained, warm <strong>Movie Night / Grand Cinema Premiere</strong> aesthetic (theater obsidian, cinema crimson primary CTA, champagne gold highlights, calm velvet secondary buttons — zero rainbow clutter).</li>

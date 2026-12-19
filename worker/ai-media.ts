@@ -179,74 +179,90 @@ export async function getOrGenerateVoiceClip(
   }
 }
 
-function trimToCompletePhrase(raw: string, maxLen = 96): string {
-  const cleaned = raw
+export async function hashPromptKey(rawText: string): Promise<string> {
+  const normalized = rawText
+    .toLowerCase()
     .replace(/[\r\n\t]+/g, ' ')
-    .replace(/^["'“”•\-\s]+|["'“”\s]+$/g, '')
     .replace(/\s+/g, ' ')
-    .trim();
-  if (cleaned.length <= maxLen) return cleaned;
-  // Prefer ending at a clean sentence boundary if available
-  const slice = cleaned.slice(0, maxLen);
-  const punctIdx = Math.max(slice.lastIndexOf('.'), slice.lastIndexOf('!'), slice.lastIndexOf('?'));
-  if (punctIdx >= 36) return slice.slice(0, punctIdx + 1).trim();
-  // Otherwise trim cleanly at the last full word (never cut mid-word!)
-  const spaceIdx = slice.lastIndexOf(' ');
-  return (spaceIdx >= 24 ? slice.slice(0, spaceIdx) : slice).replace(/[,;:\-]+$/, '').trim();
+    .trim()
+    .slice(0, 180);
+  const encoded = new TextEncoder().encode(normalized);
+  const digest = await crypto.subtle.digest('SHA-256', encoded);
+  const bytes = new Uint8Array(digest);
+  let hex = '';
+  for (let i = 0; i < 8; i++) hex += bytes[i].toString(16).padStart(2, '0');
+  return hex;
 }
 
-export async function generateBotSubmission(
+export async function getOrGeneratePromptArt(
   env: WorkerEnv,
-  opts: {
-    mode: 'bluff-shot' | 'prompt-panic' | 'caption-chaos';
-    promptText: string;
-    truthAnswer?: string;
-    persona: string;
-    usedTexts: Set<string>;
-    fallbacks: string[];
+  rawPrompt: string,
+  forceRegen = false
+): Promise<{ hash: string; bytes: Uint8Array; status: 'cached' | 'generated' } | null> {
+  const hash = await hashPromptKey(rawPrompt);
+  const r2Key = `art/prompts/${hash}.jpg`;
+  const styled = sanitizeArtPrompt(rawPrompt);
+  const res = await getOrGenerateFluxImage(env, r2Key, styled, forceRegen);
+  if (!res) return null;
+  return { hash, ...res };
+}
+
+const EXTRA_CPU_BLUFFS = [
+  'three raccoons stacked inside a trench coat',
+  'an expired coupon for free garlic bread',
+  'a suspiciously confident pigeon wearing sunglasses',
+  'forty-two mismatched left socks',
+  'an emotional support rotisserie chicken',
+  'a mysterious glowing VHS tape from 1998',
+  'two slightly damp curly fries and a dream',
+];
+
+const EXTRA_CPU_CAPTIONS = [
+  'Act natural, nobody suspects a thing.',
+  'Plot twist: I am the main character now.',
+  'Honestly? Zero regrets, would do it again.',
+  'This is fine. Everything is completely fine.',
+  'Me pretending I read the whole group chat.',
+  'Do not perceive me before my second coffee.',
+];
+
+const EXTRA_CPU_ART_PROMPTS = [
+  'A dramatic tuxedo raccoon DJing a golden rooftop disco for amazed pigeons',
+  'A chubby golden retriever wearing a velvet director beret filming a squirrel stunt',
+  'A tiny neon frog riding a flying popcorn bucket through a starry movie theater',
+  'A proud llama in sunglasses strolling down a red carpet holding oversized nachos',
+];
+
+/**
+ * 100% Free ($0.00) Computer (CPU) Opponent Comedy Picker.
+ * Draws from each card's curated comedy deck + mode extras with zero LLM API calls!
+ */
+export function pickCpuSubmission(opts: {
+  mode: 'bluff-shot' | 'prompt-panic' | 'caption-chaos';
+  truthAnswer?: string;
+  usedTexts: Set<string>;
+  suggestions: string[];
+}): string {
+  const extras =
+    opts.mode === 'bluff-shot'
+      ? EXTRA_CPU_BLUFFS
+      : opts.mode === 'caption-chaos'
+        ? EXTRA_CPU_CAPTIONS
+        : EXTRA_CPU_ART_PROMPTS;
+
+  const truthLower = (opts.truthAnswer || '').toLowerCase();
+  const isAvailable = (s: string) =>
+    !opts.usedTexts.has(s.toLowerCase()) && s.toLowerCase() !== truthLower;
+
+  const freshCard = opts.suggestions.filter(isAvailable);
+  if (freshCard.length > 0) {
+    return freshCard[Math.floor(Math.random() * freshCard.length)];
   }
-): Promise<string> {
-  const pickFallback = (): string => {
-    const fresh = opts.fallbacks.filter((f) => !opts.usedTexts.has(f.toLowerCase()));
-    const pool = fresh.length > 0 ? fresh : opts.fallbacks;
-    return pool[Math.floor(Math.random() * pool.length)] || 'a suspiciously shiny banana';
-  };
-
-  try {
-    const instruction =
-      opts.mode === 'bluff-shot'
-        ? `You are playing a Jackbox Fibbage-style party game. Persona: ${opts.persona}. Write ONE complete, short hilarious fake phrase (4 to 10 words, lowercase, fits naturally into the blank _____) to fool friends. Do NOT copy the real truth ("${opts.truthAnswer || ''}"). Return ONLY the complete phrase, no quotes, no trailing period.`
-        : opts.mode === 'caption-chaos'
-          ? `You are playing a hilarious meme caption party game. Persona: ${opts.persona}. Write ONE complete, punchy, laugh-out-loud caption (5 to 12 words max). Return ONLY the finished caption, no quotes.`
-          : `You are playing an AI image-generation party game. Persona: ${opts.persona}. Write ONE complete, concise, vivid cartoon visual scene prompt (7 to 13 words max, under 80 characters). Finish the full thought cleanly. Return ONLY the visual scene description, no quotes.`;
-
-    const aiPromise = env.AI.run('@cf/meta/llama-3.1-8b-instruct-fast' as keyof AiModels, {
-      messages: [
-        { role: 'system', content: instruction },
-        { role: 'user', content: `Prompt: ${opts.promptText}` },
-      ],
-      max_tokens: 72,
-      temperature: 0.9,
-    } as never);
-
-    const timeoutPromise = new Promise<null>((resolve) => setTimeout(() => resolve(null), 3500));
-    const res = (await Promise.race([aiPromise, timeoutPromise])) as { response?: string } | null;
-
-    if (res && typeof res.response === 'string') {
-      const cleaned = trimToCompletePhrase(res.response, 92);
-      if (
-        cleaned.length >= 6 &&
-        !opts.usedTexts.has(cleaned.toLowerCase()) &&
-        cleaned.toLowerCase() !== (opts.truthAnswer || '').toLowerCase()
-      ) {
-        return cleaned;
-      }
-    }
-  } catch {
-    // Graceful instant fallback to curated comedy lines
+  const freshExtra = extras.filter(isAvailable);
+  if (freshExtra.length > 0) {
+    return freshExtra[Math.floor(Math.random() * freshExtra.length)];
   }
-
-  return pickFallback();
+  return opts.suggestions[0] || extras[0];
 }
 
 export function buildFallbackSvg(title: string, subtitle: string): Response {

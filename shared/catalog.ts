@@ -42,10 +42,10 @@ export const MODE_CATALOG: ModeMeta[] = [
     id: 'prompt-panic',
     name: 'Prompt Panic',
     emoji: '🎨',
-    tagline: 'Live Cloudflare AI Art Duel!',
-    description: 'Type the funniest wild prompt on your phone — Cloudflare AI paints every player’s masterpiece LIVE in seconds for the gallery vote!',
+    tagline: 'Live Art Studio Duel!',
+    description: 'Type the funniest wild prompt on your phone — our live art studio paints every player’s masterpiece in seconds for the gallery vote!',
     color: '#ffc83d',
-    badge: 'LIVE AI',
+    badge: 'LIVE ART',
   },
   {
     id: 'caption-chaos',

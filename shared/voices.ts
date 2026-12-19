@@ -37,7 +37,7 @@ export const VOICE_CLIPS: VoiceClipDef[] = [
   {
     key: 'ai_painting',
     speaker: 'thalia',
-    text: 'Hold tight! Our Cloudflare AI art studio is painting every player’s chaotic masterpiece right now!',
+    text: 'Hold tight! Our cinema art studio is developing every player’s wild masterpiece right now!',
     category: 'phase',
   },
   {

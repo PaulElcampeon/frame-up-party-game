@@ -87,11 +87,13 @@ export const AVATAR_BY_ID: Record<string, AvatarDef> = Object.fromEntries(
   AVATARS.map((a) => [a.id, a])
 );
 
-export const BOT_ROSTER = [
-  { name: 'BluffBot 9000', avatarId: 'sir-quacks', persona: 'dramatic British supervillain who over-explains mundane errands' },
-  { name: 'Chaos Gremlin', avatarId: 'trash-panda', persona: 'unhinged raccoon obsessed with snacks and petty crime' },
-  { name: 'Vibe Check', avatarId: 'disco-cat', persona: 'cool sarcastic Gen-Z cat who speaks in deadpan comedy' },
-  { name: 'Captain Oops', avatarId: 'astro-pug', persona: 'lovable golden-retriever-energy optimist who misunderstands everything' },
-  { name: 'Queen Tea', avatarId: 'drama-llama', persona: 'gossipy reality-TV host who turns everything into scandal' },
-  { name: 'DJ Croak', avatarId: 'funky-frog', persona: 'sleep-deprived 3am philosopher making bizarre puns' },
+export const CPU_ROSTER = [
+  { name: 'CPU Quacks', avatarId: 'sir-quacks', persona: 'dramatic classic-cinema villain' },
+  { name: 'CPU Bandit', avatarId: 'trash-panda', persona: 'snack-obsessed midnight rascal' },
+  { name: 'CPU Mochi', avatarId: 'disco-cat', persona: 'deadpan film critic cat' },
+  { name: 'CPU Biscuit', avatarId: 'astro-pug', persona: 'enthusiastic popcorn fan' },
+  { name: 'CPU Diva', avatarId: 'drama-llama', persona: 'red-carpet gossip columnist' },
+  { name: 'CPU Ribbitz', avatarId: 'funky-frog', persona: 'late-night indie director' },
 ];
+
+export const BOT_ROSTER = CPU_ROSTER;

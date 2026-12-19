@@ -246,6 +246,11 @@ export function GameStage({ snapshot, clockOffsetMs, send, onLeave }: GameStageP
           </div>
 
           <div className="ribbon-right">
+            {me && !isTvSpectator && (
+              <div className="score-pill" title="Your current score">
+                ★ {me.score.toLocaleString()}
+              </div>
+            )}
             {snapshot.phaseEndsAt && (
               <div className={`timer-badge ${secondsLeft <= 5 ? 'is-urgent' : ''}`}>
                 <Clock size={15} />
@@ -278,7 +283,7 @@ export function GameStage({ snapshot, clockOffsetMs, send, onLeave }: GameStageP
             {round.activeMode === 'bluff-shot'
               ? 'Study the still frame, pitch a believable fake headline, and spot the one real story.'
               : round.activeMode === 'prompt-panic'
-                ? 'Pitch your wildest visual idea — Cloudflare AI paints every player’s artwork live.'
+                ? 'Pitch your wildest visual idea — watch every player’s artwork get painted live.'
                 : 'Write the funniest caption or inner thought for the still frame before the clock runs out.'}
           </p>
           <div className="bumper-bar">
@@ -307,8 +312,8 @@ export function GameStage({ snapshot, clockOffsetMs, send, onLeave }: GameStageP
               <div className="ai-brief-banner">
                 <Palette size={30} className="ai-brief-icon" />
                 <div>
-                  <div className="ai-brief-tag">LIVE AI ART DIRECTION</div>
-                  <div className="ai-brief-sub">Cloudflare Flux paints your exact prompt live in ~3 seconds.</div>
+                  <div className="ai-brief-tag">LIVE ART DIRECTION</div>
+                  <div className="ai-brief-sub">Type anything wild — our studio paints your scene live in seconds.</div>
                 </div>
               </div>
             )}
@@ -352,6 +357,15 @@ export function GameStage({ snapshot, clockOffsetMs, send, onLeave }: GameStageP
                   maxLength={110}
                   value={draft}
                   onChange={(e) => setDraft(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' && !e.shiftKey) {
+                      e.preventDefault();
+                      if (draft.trim().length >= 2) {
+                        soundEngine.playSubmit();
+                        send({ type: 'submit-entry', text: draft.trim() });
+                      }
+                    }
+                  }}
                   placeholder={
                     round.activeMode === 'bluff-shot'
                       ? 'Type a sneaky fake answer for the blank...'
@@ -411,8 +425,8 @@ export function GameStage({ snapshot, clockOffsetMs, send, onLeave }: GameStageP
         <div className="cinema-panel painting-stage">
           <div className="painting-header">
             <Sparkles size={26} className="spin-slow" />
-            <h2>DEVELOPING FILM IN THE AI DARKROOM...</h2>
-            <p>Cloudflare Workers AI (Flux-1-Schnell) is painting every player’s entry live.</p>
+            <h2>DEVELOPING FILM IN THE DARKROOM...</h2>
+            <p>Painting every contestant’s custom scene live right now.</p>
           </div>
           <div className="painting-grid">
             {round.entries.map((entry, idx) => {

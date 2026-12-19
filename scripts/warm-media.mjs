@@ -34,6 +34,7 @@ const queue = [
   ...manifest.avatars.map((id) => ({ kind: 'avatar', id })),
   ...manifest.voices.map((id) => ({ kind: 'voice', id })),
   ...manifest.cards.map((id) => ({ kind: 'card', id })),
+  ...(manifest.promptPresets || []).map((text, idx) => ({ kind: 'prompt', id: `preset-${idx + 1}`, text })),
 ];
 
 let cursor = 0;
@@ -51,7 +52,7 @@ async function worker() {
         const res = await fetch(`${BASE}/api/media/warm`, {
           method: 'POST',
           headers: { 'content-type': 'application/json' },
-          body: JSON.stringify({ kind: item.kind, id: item.id, force: FORCE }),
+          body: JSON.stringify({ kind: item.kind, id: item.id, text: item.text, force: FORCE }),
           signal: AbortSignal.timeout(45000),
         });
         if (res.ok) {

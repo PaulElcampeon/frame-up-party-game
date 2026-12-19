@@ -17,7 +17,7 @@
 ## ✨ Highlights
 
 - **Phone + Desktop / TV Native**: Instant 4-letter room code, scannable QR code, one-tap shareable invite link (`/?room=ABCD`), optional **TV Big Screen Host** mode, and seamless mobile reconnect.
-- **Play Solo or with 2–10 Friends**: Add hilarious **AI Comedy Bots** (`BluffBot 9000`, `Chaos Gremlin`, `Vibe Check`, `Captain Oops`, `Queen Tea`, `DJ Croak`) powered by Cloudflare Workers AI Llama-3.1-8B-Instruct-Fast with instant curated fallbacks.
+- **Play Solo or with 2–10 Friends**: Play solo anytime against **100% free Computer (CPU) opponents** (`CPU Quacks`, `CPU Bandit`, `CPU Mochi`, `CPU Biscuit`, `CPU Diva`, `CPU Ribbitz`) backed by curated comedy banks and pre-warmed global prompt-hash R2 artwork (`$0.00/game` forever!).
 - **Dual-Layer Studio Audio**: Charismatic TV-show host voiceovers generated with Cloudflare Workers AI (`@cf/deepgram/aura-2-en`) cached in R2 + zero-latency Web Audio API sound effects.
 - **Full SEO & Social Sharing**: Open Graph & Twitter Cards, dynamic per-room OG meta tags, JSON-LD `VideoGame` & `FAQPage` schemas, `/robots.txt`, `/sitemap.xml`, and dedicated SSR pages (`/how-to-play`, `/modes`, `/packs`).
 

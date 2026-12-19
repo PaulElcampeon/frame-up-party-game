@@ -18,9 +18,9 @@ import {
   type SuperlativeAward,
 } from '../shared/types';
 import {
-  generateBotSubmission,
-  getOrGenerateFluxImage,
-  sanitizeArtPrompt,
+  getOrGeneratePromptArt,
+  hashPromptKey,
+  pickCpuSubmission,
   type WorkerEnv,
 } from './ai-media';
 
@@ -275,6 +275,14 @@ export class PartyRoom extends DurableObject<WorkerEnv> {
       const sceneImageUrl =
         r.activeMode !== 'prompt-panic' ? `/api/art/card/${r.card.id}?v=2` : undefined;
 
+      const takenByOthers = new Set<string>();
+      for (const [pid, sub] of r.submissions.entries()) {
+        if (pid !== viewerPlayerId) takenByOthers.add(sub.toLowerCase());
+      }
+      const freshSuggestions = r.card.suggestions.filter(
+        (s) => !takenByOthers.has(s.toLowerCase())
+      );
+
       roundSnap = {
         roundNumber: r.roundNumber,
         activeMode: r.activeMode,
@@ -283,7 +291,7 @@ export class PartyRoom extends DurableObject<WorkerEnv> {
         promptText: r.card.promptText,
         sceneImageUrl,
         hostQuip: r.card.hostQuip,
-        suggestions: r.card.suggestions,
+        suggestions: freshSuggestions.length > 0 ? freshSuggestions : r.card.suggestions,
         submittedPlayerIds: Array.from(r.submissions.keys()),
         votedPlayerIds: Array.from(r.votes.keys()),
         entries: visibleEntries,
@@ -523,16 +531,33 @@ export class PartyRoom extends DurableObject<WorkerEnv> {
           });
           return;
         }
-        const alreadyTaken = Array.from(this.round.submissions.entries()).some(
+        const dupEntry = Array.from(this.round.submissions.entries()).find(
           ([pid, sub]) => pid !== player.id && sub.toLowerCase() === text.toLowerCase()
         );
-        if (alreadyTaken) {
-          this.sendTo(session.ws, {
-            type: 'toast',
-            text: 'Great minds! Someone already submitted that — add your own twist!',
-            tone: 'warn',
-          });
-          return;
+        if (dupEntry) {
+          const [dupPid] = dupEntry;
+          const dupPlayer = this.players.find((p) => p.id === dupPid);
+          if (dupPlayer?.isBot) {
+            // Human always wins their idea! Seamlessly reassign the Computer player to a fresh unused prompt.
+            const usedSet = new Set(
+              Array.from(this.round.submissions.values()).map((s) => s.toLowerCase())
+            );
+            usedSet.add(text.toLowerCase());
+            const freshCpuText = pickCpuSubmission({
+              mode: this.round.activeMode,
+              truthAnswer: this.round.card.truthAnswer,
+              usedTexts: usedSet,
+              suggestions: this.round.card.suggestions,
+            });
+            this.round.submissions.set(dupPid, freshCpuText);
+          } else {
+            this.sendTo(session.ws, {
+              type: 'toast',
+              text: 'Great minds! Another player already submitted that — add your own twist!',
+              tone: 'warn',
+            });
+            return;
+          }
         }
 
         this.round.submissions.set(player.id, text);
@@ -694,10 +719,10 @@ export class PartyRoom extends DurableObject<WorkerEnv> {
           : 'round_caption';
     const introText =
       card.mode === 'bluff-shot'
-        ? `Round ${index + 1}: BLUFF SHOT! Fool your friends and hunt the truth!`
+        ? `Scene ${index + 1}: BLUFF SHOT! Fool the room and hunt the truth!`
         : card.mode === 'prompt-panic'
-          ? `Round ${index + 1}: PROMPT PANIC! Live Cloudflare AI Art Duel!`
-          : `Round ${index + 1}: CAPTION CHAOS! Drop your funniest punchline!`;
+          ? `Scene ${index + 1}: PROMPT PANIC! Live Art Studio Duel!`
+          : `Scene ${index + 1}: CAPTION CHAOS! Drop your funniest punchline!`;
 
     this.setAnnouncer(introText, voiceKey);
     await this.schedulePhaseEnd(3600);
@@ -724,28 +749,26 @@ export class PartyRoom extends DurableObject<WorkerEnv> {
       Array.from(this.round.submissions.values()).map((s) => s.toLowerCase())
     );
 
-    await Promise.all(
-      bots.map(async (bot, idx) => {
-        // Stagger bot replies slightly for lively realism
-        await new Promise((r) => setTimeout(r, 900 + idx * 750));
-        if (gen !== this.botTimerGeneration || this.phase !== 'submit' || !this.round) return;
+    for (let idx = 0; idx < bots.length; idx++) {
+      const bot = bots[idx];
+      await new Promise((r) => setTimeout(r, 950 + idx * 650));
+      if (gen !== this.botTimerGeneration || this.phase !== 'submit' || !this.round) return;
 
-        const text = await generateBotSubmission(this.env, {
-          mode: this.round.activeMode,
-          promptText: this.round.card.promptText,
-          truthAnswer: this.round.card.truthAnswer,
-          persona: bot.botPersona || 'hilarious party comedian',
-          usedTexts,
-          fallbacks: this.round.card.suggestions,
-        });
+      // Refresh usedTexts in case a human submitted while CPU was thinking
+      for (const s of this.round.submissions.values()) usedTexts.add(s.toLowerCase());
 
-        if (gen !== this.botTimerGeneration || this.phase !== 'submit' || !this.round) return;
-        usedTexts.add(text.toLowerCase());
-        this.round.submissions.set(bot.id, text);
-        this.broadcastState();
-        await this.checkAllSubmitted();
-      })
-    );
+      const text = pickCpuSubmission({
+        mode: this.round.activeMode,
+        truthAnswer: this.round.card.truthAnswer,
+        usedTexts,
+        suggestions: this.round.card.suggestions,
+      });
+
+      usedTexts.add(text.toLowerCase());
+      this.round.submissions.set(bot.id, text);
+      this.broadcastState();
+      await this.checkAllSubmitted();
+    }
   }
 
   private async checkAllSubmitted(): Promise<void> {
@@ -827,33 +850,30 @@ export class PartyRoom extends DurableObject<WorkerEnv> {
     if (!this.round) return;
     this.phase = 'ai-painting';
     this.setAnnouncer(
-      'Cloudflare Workers AI is painting every player’s wild masterpiece right now!',
+      'Hold tight! Our cinema art studio is developing every player’s wild masterpiece right now!',
       'ai_painting'
     );
     this.broadcastState();
 
-    const roundNum = this.round.roundNumber;
-    const room = this.roomCode;
     const currentRound = this.round;
 
     await Promise.allSettled(
       currentRound.entries.map(async (entry) => {
-        const r2Key = `live/${room}/r${roundNum}/${entry.id}.jpg`;
-        const styledPrompt = sanitizeArtPrompt(entry.text);
-        const result = await getOrGenerateFluxImage(this.env, r2Key, styledPrompt, false);
+        const result = await getOrGeneratePromptArt(this.env, entry.text, false);
         if (result) {
-          entry.imageUrl = `/api/art/live/${room}/${roundNum}/${entry.id}`;
+          entry.imageUrl = `/api/art/prompt/${result.hash}`;
           entry.imageStatus = 'ready';
         } else {
-          entry.imageUrl = `/api/art/live/${room}/${roundNum}/${entry.id}?title=${encodeURIComponent(entry.text.slice(0, 48))}`;
+          const fallbackHash = await hashPromptKey(entry.text);
+          entry.imageUrl = `/api/art/prompt/${fallbackHash}?title=${encodeURIComponent(entry.text.slice(0, 48))}`;
           entry.imageStatus = 'fallback';
         }
         this.broadcastState();
       })
     );
 
-    // Short dramatic beat so players see "ALL PAINTINGS READY!"
-    await new Promise((r) => setTimeout(r, 700));
+    // Short dramatic beat so players see "ALL FRAMES READY!"
+    await new Promise((r) => setTimeout(r, 650));
     await this.enterVotePhase();
   }
 
@@ -894,7 +914,15 @@ export class PartyRoom extends DurableObject<WorkerEnv> {
       const eligible = this.round.entries.filter((e) => e.authorId !== bot.id);
       if (eligible.length === 0) continue;
 
-      const chosen = eligible[Math.floor(Math.random() * eligible.length)];
+      let chosen = eligible[Math.floor(Math.random() * eligible.length)];
+      // In Bluff Shot, give CPU players realistic ~35% truth-spotting odds so human bluffs feel fun & rewarding!
+      if (this.round.activeMode === 'bluff-shot') {
+        const truthEntry = eligible.find((e) => e.isTruth);
+        const bluffs = eligible.filter((e) => !e.isTruth);
+        if (truthEntry && bluffs.length > 0) {
+          chosen = Math.random() < 0.35 ? truthEntry : bluffs[Math.floor(Math.random() * bluffs.length)];
+        }
+      }
       this.round.votes.set(bot.id, chosen.id);
 
       // Bots also sprinkle 😂 laugh reactions!

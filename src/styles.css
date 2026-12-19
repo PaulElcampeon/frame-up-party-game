@@ -1151,6 +1151,17 @@ textarea {
   letter-spacing: 0.06em;
 }
 
+.score-pill {
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: rgba(234, 185, 99, 0.14);
+  border: 1px solid rgba(234, 185, 99, 0.35);
+  color: var(--gold-bright);
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 0.78rem;
+}
+
 .timer-badge {
   display: inline-flex;
   align-items: center;
